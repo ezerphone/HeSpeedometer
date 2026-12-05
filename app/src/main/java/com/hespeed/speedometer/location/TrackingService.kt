@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import androidx.media.VolumeProviderCompat
 import com.hespeed.speedometer.App
 import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
@@ -79,8 +80,13 @@ class TrackingService : LifecycleService() {
 
     /**
      * Lets a headset/earbud's buttons control the trip without touching the phone:
-     *  - the single play-pause button (what every headset has, wired or BT) announces the
-     *    current speed out loud - the thing most worth knowing hands-free while driving.
+     *  - the single play-pause button (what every headset has, wired or BT) AND the
+     *    volume-up button both announce the current speed out loud - the thing most worth
+     *    knowing hands-free while driving. Volume-up is captured via a [VolumeProviderCompat]
+     *    (the documented way to take over hardware volume buttons for a media session, since
+     *    raw volume key presses are normally intercepted by the system's own volume handling
+     *    before they ever reach onMediaButtonEvent); as a side effect, while a trip is active
+     *    the hardware volume buttons stop adjusting media/ring volume and only trigger this.
      *  - the "next track" button/gesture (many earbuds map a double-tap or a second button
      *    to this via AVRCP) pauses/resumes the trip, the same toggle as the big Start/Pause
      *    button in the app.
@@ -121,6 +127,15 @@ class TrackingService : LifecycleService() {
                     .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
                     .build()
             )
+            setPlaybackToRemote(object : VolumeProviderCompat(
+                VOLUME_CONTROL_RELATIVE, MAX_FAKE_VOLUME, MAX_FAKE_VOLUME / 2
+            ) {
+                override fun onAdjustVolume(direction: Int) {
+                    if (!prefs.headsetControlEnabled) return
+                    if (direction > 0) announceCurrentSpeed()
+                    // direction < 0 (volume down) is intentionally left unmapped.
+                }
+            })
             isActive = true
         }
     }
@@ -348,10 +363,13 @@ class TrackingService : LifecycleService() {
      * Speaks out loud whenever the trip's top speed is beaten, so the driver doesn't need to
      * glance at the screen to know. Compares the *displayed* (rounded, unit-converted) value
      * rather than the raw meters/second figure, so GPS micro-jitter doesn't trigger repeated
-     * announcements for a speed the driver wouldn't even see change on screen.
+     * announcements for a speed the driver wouldn't even see change on screen. Only announces
+     * once actually moving at real road speed (>= 20 km/h) - otherwise low-speed GPS noise
+     * while parking/maneuvering would keep "setting new records" and announcing them.
      */
     private fun announceNewRecord(previousMaxMps: Float, newMaxMps: Float, isAllTimeRecord: Boolean) {
         if (!prefs.recordVoiceAlertEnabled) return
+        if (newMaxMps < MIN_RECORD_ANNOUNCE_SPEED_MPS) return
         val unit = prefs.speedUnit
         val previousDisplayed = unit.fromMetersPerSecond(previousMaxMps).toInt()
         val newDisplayed = unit.fromMetersPerSecond(newMaxMps).toInt()
@@ -414,6 +432,10 @@ class TrackingService : LifecycleService() {
         const val ACTION_STOP = "com.hespeed.speedometer.action.STOP"
         private const val NOTIFICATION_ID = 42
         private const val STREET_CHECK_INTERVAL_MS = 20_000L
+        // 20 km/h, converted to m/s - a fixed, unit-independent floor regardless of the
+        // driver's chosen display unit (km/h, mph or knots).
+        private const val MIN_RECORD_ANNOUNCE_SPEED_MPS = 20f / 3.6f
+        private const val MAX_FAKE_VOLUME = 100
         private const val STREET_CHECK_MIN_DISTANCE_M = 80f
     }
 }

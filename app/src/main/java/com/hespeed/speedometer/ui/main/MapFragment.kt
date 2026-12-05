@@ -2,7 +2,6 @@ package com.hespeed.speedometer.ui.main
 
 import android.os.Bundle
 import android.view.MotionEvent
-import androidx.preference.PreferenceManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,8 +14,8 @@ import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
 import com.hespeed.speedometer.databinding.FragmentMapBinding
 import com.hespeed.speedometer.location.TrackingState
+import com.hespeed.speedometer.util.OsmConfig
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
@@ -46,10 +45,7 @@ class MapFragment : Fragment() {
     private var lastPoint: GeoPoint? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        Configuration.getInstance().load(
-            requireContext(), PreferenceManager.getDefaultSharedPreferences(requireContext())
-        )
-        Configuration.getInstance().userAgentValue = requireContext().packageName
+        OsmConfig.ensure(requireContext())
         _binding = FragmentMapBinding.inflate(inflater, container, false)
         return binding.root
     }

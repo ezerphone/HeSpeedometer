@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
 import com.hespeed.speedometer.data.db.AppDatabase
@@ -13,8 +12,8 @@ import com.hespeed.speedometer.data.db.Trip
 import com.hespeed.speedometer.databinding.ActivityHistoryDetailBinding
 import com.hespeed.speedometer.util.AddressResolver
 import com.hespeed.speedometer.util.GpxExporter
+import com.hespeed.speedometer.util.OsmConfig
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
@@ -26,8 +25,7 @@ class HistoryDetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHistoryDetailBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        Configuration.getInstance().load(this, PreferenceManager.getDefaultSharedPreferences(this))
-        Configuration.getInstance().userAgentValue = packageName
+        OsmConfig.ensure(this)
         super.onCreate(savedInstanceState)
         binding = ActivityHistoryDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
