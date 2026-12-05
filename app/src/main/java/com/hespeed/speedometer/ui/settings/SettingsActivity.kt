@@ -46,9 +46,11 @@ class SettingsActivity : AppCompatActivity() {
         setupLanguageRow()
         setupKeepScreenOnRow()
         setupNavRotationRow()
+        setupHeadsetControlRow()
         setupSpeedLimitRows()
         setupVoiceAlertRow()
         setupRecordVoiceAlertRow()
+        setupStreetAnnounceRow()
         setupFloatingWindowRow()
         setupNotificationBarRow()
         setupBatteryOptimizationRow()
@@ -147,6 +149,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowNavRotation.root.setOnClickListener { binding.rowNavRotation.rowSwitch.toggle() }
     }
 
+    private fun setupHeadsetControlRow() {
+        binding.rowHeadsetControl.rowTitle.setText(R.string.settings_headset_control)
+        binding.rowHeadsetControl.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowHeadsetControl.rowSwitch.isChecked = prefs.headsetControlEnabled
+        binding.rowHeadsetControl.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.headsetControlEnabled = checked }
+        binding.rowHeadsetControl.root.setOnClickListener { binding.rowHeadsetControl.rowSwitch.toggle() }
+    }
+
     private fun setupSpeedLimitRows() {
         binding.rowSpeedLimitEnable.rowTitle.setText(R.string.settings_speed_limit_enable)
         binding.rowSpeedLimitEnable.rowSwitch.visibility = android.view.View.VISIBLE
@@ -204,6 +214,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowRecordVoiceAlert.rowSwitch.isChecked = prefs.recordVoiceAlertEnabled
         binding.rowRecordVoiceAlert.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.recordVoiceAlertEnabled = checked }
         binding.rowRecordVoiceAlert.root.setOnClickListener { binding.rowRecordVoiceAlert.rowSwitch.toggle() }
+    }
+
+    private fun setupStreetAnnounceRow() {
+        binding.rowStreetAnnounce.rowTitle.setText(R.string.settings_street_announce)
+        binding.rowStreetAnnounce.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowStreetAnnounce.rowSwitch.isChecked = prefs.streetNameAnnounceEnabled
+        binding.rowStreetAnnounce.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.streetNameAnnounceEnabled = checked }
+        binding.rowStreetAnnounce.root.setOnClickListener { binding.rowStreetAnnounce.rowSwitch.toggle() }
     }
 
     private fun setupFloatingWindowRow() {

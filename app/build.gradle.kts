@@ -88,6 +88,8 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.2")
     implementation("androidx.preference:preference-ktx:1.2.1")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    // MediaSession, for controlling a trip (pause/resume) from a headset/earbud button
+    implementation("androidx.media:media:1.7.0")
 
     // Room database (trip history)
     implementation("androidx.room:room-runtime:2.6.1")

@@ -52,12 +52,14 @@
     <string name="settings_theme_color">Theme Color</string>
     <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_nav_rotation">Rotate map to direction of travel (nav mode)</string>
+    <string name="settings_headset_control">Control trip with headset button (pause/resume)</string>
     <string name="settings_language">Language</string>
     <string name="settings_section_speed">Speed &amp; Alerts</string>
     <string name="settings_speed_limit_enable">Overspeed warning</string>
     <string name="settings_speed_limit_value">Speed limit</string>
     <string name="settings_voice_alert">Voice alert</string>
     <string name="settings_record_voice_alert">Announce new speed record</string>
+    <string name="settings_street_announce">Announce street name on entering a new street</string>
     <string name="settings_section_background">Background activity</string>
     <string name="settings_floating_window_enable">Enable floating window</string>
     <string name="settings_notification_bar">Show speed in notification bar</string>
@@ -85,6 +87,7 @@
     <string name="overspeed_voice_message">You are exceeding the speed limit</string>
     <string name="new_record_voice_message">New speed record, %1$d %2$s</string>
     <string name="new_all_time_record_voice_message">New all-time speed record, %1$d %2$s</string>
+    <string name="street_announce_voice_message">%1$s</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

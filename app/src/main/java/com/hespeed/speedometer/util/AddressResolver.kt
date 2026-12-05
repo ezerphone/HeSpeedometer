@@ -19,14 +19,22 @@ import kotlin.coroutines.resume
 object AddressResolver {
 
     suspend fun resolve(context: Context, latitude: Double, longitude: Double): String {
-        val short = runCatching { geocode(context, latitude, longitude) }.getOrNull()
+        val address = runCatching { geocodeAddress(context, latitude, longitude) }.getOrNull()
+        val short = address?.let { formatAddress(it) }
         return short ?: formatCoordinates(latitude, longitude)
     }
 
-    private suspend fun geocode(context: Context, latitude: Double, longitude: Double): String? {
+    /** Just the street name (thoroughfare), or null if it can't be resolved - used for the
+     * "announce the street name" voice feature, where a coordinate fallback would be useless. */
+    suspend fun resolveStreetName(context: Context, latitude: Double, longitude: Double): String? {
+        val address = runCatching { geocodeAddress(context, latitude, longitude) }.getOrNull()
+        return address?.thoroughfare?.takeIf { it.isNotBlank() }
+    }
+
+    private suspend fun geocodeAddress(context: Context, latitude: Double, longitude: Double): Address? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(context, Locale.getDefault())
-        val address: Address? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine { cont ->
                 try {
                     geocoder.getFromLocation(latitude, longitude, 1) { results ->
@@ -42,7 +50,6 @@ object AddressResolver {
                 runCatching { geocoder.getFromLocation(latitude, longitude, 1)?.firstOrNull() }.getOrNull()
             }
         }
-        return address?.let { formatAddress(it) }
     }
 
     private fun formatAddress(address: Address): String? {

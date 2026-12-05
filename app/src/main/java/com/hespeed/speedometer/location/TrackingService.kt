@@ -9,10 +9,13 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
+import android.view.KeyEvent
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import com.hespeed.speedometer.App
 import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
@@ -20,6 +23,7 @@ import com.hespeed.speedometer.data.db.AppDatabase
 import com.hespeed.speedometer.data.db.RoutePoint
 import com.hespeed.speedometer.data.db.Trip
 import com.hespeed.speedometer.ui.main.MainActivity
+import com.hespeed.speedometer.util.AddressResolver
 import com.hespeed.speedometer.util.TtsHelper
 import com.hespeed.speedometer.util.VibrationHelper
 import com.hespeed.speedometer.widget.SpeedAppWidgetProvider
@@ -44,6 +48,14 @@ class TrackingService : LifecycleService() {
     private var satellitesUsed = 0
     private var tickerJob: Job? = null
 
+    // Street-name announcement throttle state (see maybeCheckStreetName()).
+    private var lastStreetCheckAt = 0L
+    private var lastStreetCheckLocation: Location? = null
+    private var lastAnnouncedStreet: String? = null
+    private var streetCheckInFlight = false
+
+    private var mediaSession: MediaSessionCompat? = null
+
     private val gnssCallback = object : GnssStatus.Callback() {
         override fun onSatelliteStatusChanged(status: GnssStatus) {
             var used = 0
@@ -62,6 +74,53 @@ class TrackingService : LifecycleService() {
         locationManager = getSystemService(LocationManager::class.java)
         prefs = Prefs(this)
         ttsHelper = TtsHelper(this)
+        setupMediaSession()
+    }
+
+    /**
+     * Lets a headset/earbud's single play-pause button pause/resume the trip without
+     * touching the phone - the same toggle as the big Start/Pause button in the app. Only
+     * covers pause<->resume (not starting a brand new trip from idle, and deliberately not
+     * "stop", since that's a less reversible action better left to a deliberate tap): this
+     * service, and therefore this media session, only exists once a trip has been started.
+     */
+    private fun setupMediaSession() {
+        mediaSession = MediaSessionCompat(this, "HeSpeedometerSession").apply {
+            setCallback(object : MediaSessionCompat.Callback() {
+                @Suppress("DEPRECATION")
+                override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                    if (!prefs.headsetControlEnabled) return false
+                    val event = mediaButtonIntent
+                        .getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+                    val isPlayPauseKey = event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK ||
+                        event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                        event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
+                        event.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
+                    if (!isPlayPauseKey || event.action != KeyEvent.ACTION_DOWN) return false
+                    toggleFromHeadset()
+                    return true
+                }
+            })
+            setPlaybackState(
+                PlaybackStateCompat.Builder()
+                    .setActions(
+                        PlaybackStateCompat.ACTION_PLAY or
+                            PlaybackStateCompat.ACTION_PAUSE or
+                            PlaybackStateCompat.ACTION_PLAY_PAUSE
+                    )
+                    .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+                    .build()
+            )
+            isActive = true
+        }
+    }
+
+    private fun toggleFromHeadset() {
+        when (TrackingState.snapshot.value.runState) {
+            TripRunState.RUNNING -> pauseTrip()
+            TripRunState.PAUSED -> resumeTrip()
+            TripRunState.IDLE -> { /* can't start a brand new trip from here - see setupMediaSession() */ }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -88,6 +147,9 @@ class TrackingService : LifecycleService() {
         tripStartTime = System.currentTimeMillis()
         pausedAccumulatedMs = 0L
         lastAcceptedLocation = null
+        lastStreetCheckAt = 0L
+        lastStreetCheckLocation = null
+        lastAnnouncedStreet = null
         TrackingState.update { it.copy(runState = TripRunState.RUNNING, vehicleOrdinal = prefs.vehicleType.ordinal) }
 
         startForeground(NOTIFICATION_ID, buildNotification())
@@ -222,8 +284,38 @@ class TrackingService : LifecycleService() {
             announceNewRecord(previousMaxMps, newMaxMps, isAllTimeRecord)
         }
         checkOverspeed(speedMps)
+        maybeCheckStreetName(location)
         updateNotification()
         SpeedAppWidgetProvider.pushUpdate(applicationContext)
+    }
+
+    /**
+     * Reverse-geocodes the current location at most once every [STREET_CHECK_INTERVAL_MS] (or
+     * sooner once the driver has moved [STREET_CHECK_MIN_DISTANCE_M]), and announces the street
+     * name out loud the moment it differs from the last one announced. Geocoding needs network
+     * access and shouldn't run on every single GPS fix, hence the throttle; [streetCheckInFlight]
+     * additionally guards against a slow lookup overlapping with the next one.
+     */
+    private fun maybeCheckStreetName(location: Location) {
+        if (!prefs.streetNameAnnounceEnabled || streetCheckInFlight) return
+        val now = System.currentTimeMillis()
+        val movedEnough = lastStreetCheckLocation?.let { it.distanceTo(location) >= STREET_CHECK_MIN_DISTANCE_M } ?: true
+        val timeElapsed = now - lastStreetCheckAt >= STREET_CHECK_INTERVAL_MS
+        if (!movedEnough && !timeElapsed) return
+
+        lastStreetCheckAt = now
+        lastStreetCheckLocation = location
+        streetCheckInFlight = true
+        lifecycleScope.launch {
+            val street = runCatching {
+                AddressResolver.resolveStreetName(applicationContext, location.latitude, location.longitude)
+            }.getOrNull()
+            streetCheckInFlight = false
+            if (!street.isNullOrBlank() && street != lastAnnouncedStreet) {
+                lastAnnouncedStreet = street
+                ttsHelper?.speakNow(getString(R.string.street_announce_voice_message, street))
+            }
+        }
     }
 
     private fun estimateSpeed(location: Location): Float {
@@ -291,6 +383,8 @@ class TrackingService : LifecycleService() {
         removeLocationUpdates()
         tickerJob?.cancel()
         ttsHelper?.shutdown()
+        mediaSession?.isActive = false
+        mediaSession?.release()
         super.onDestroy()
     }
 
@@ -300,5 +394,7 @@ class TrackingService : LifecycleService() {
         const val ACTION_RESUME = "com.hespeed.speedometer.action.RESUME"
         const val ACTION_STOP = "com.hespeed.speedometer.action.STOP"
         private const val NOTIFICATION_ID = 42
+        private const val STREET_CHECK_INTERVAL_MS = 20_000L
+        private const val STREET_CHECK_MIN_DISTANCE_M = 80f
     }
 }

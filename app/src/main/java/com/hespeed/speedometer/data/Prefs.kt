@@ -44,6 +44,20 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_RECORD_VOICE_ALERT, true)
         set(value) = sp.edit { putBoolean(KEY_RECORD_VOICE_ALERT, value) }
 
+    /** Announce the street name out loud (TTS) whenever the driver enters a new street,
+     * like a turn-by-turn nav app. Off by default: it needs network access for reverse
+     * geocoding and isn't something everyone wants spoken constantly. */
+    var streetNameAnnounceEnabled: Boolean
+        get() = sp.getBoolean(KEY_STREET_ANNOUNCE, false)
+        set(value) = sp.edit { putBoolean(KEY_STREET_ANNOUNCE, value) }
+
+    /** Lets a headset/earbud's play-pause button pause/resume the current trip, so the
+     * driver doesn't need to touch the phone. Only works while a trip is running or paused
+     * (i.e. the tracking service is alive) - it can't start a brand new trip from idle. */
+    var headsetControlEnabled: Boolean
+        get() = sp.getBoolean(KEY_HEADSET_CONTROL, true)
+        set(value) = sp.edit { putBoolean(KEY_HEADSET_CONTROL, value) }
+
     /**
      * The highest speed (m/s) ever recorded across every trip, kept here rather than in a
      * single trip's row so it survives trips being deleted and never resets when a new
@@ -81,6 +95,8 @@ class Prefs(context: Context) {
         private const val KEY_VOICE_ALERT = "voice_alert"
         private const val KEY_RECORD_VOICE_ALERT = "record_voice_alert"
         private const val KEY_ALL_TIME_MAX_SPEED = "all_time_max_speed_mps"
+        private const val KEY_STREET_ANNOUNCE = "street_name_announce_enabled"
+        private const val KEY_HEADSET_CONTROL = "headset_control_enabled"
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"

@@ -26,12 +26,14 @@
             <include layout="@layout/row_setting" android:id="@+id/rowLanguage"/>
             <include layout="@layout/row_setting" android:id="@+id/rowKeepScreenOn"/>
             <include layout="@layout/row_setting" android:id="@+id/rowNavRotation"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowHeadsetControl"/>
 
             <include layout="@layout/section_header" android:id="@+id/headerSpeed"/>
             <include layout="@layout/row_setting" android:id="@+id/rowSpeedLimitEnable"/>
             <include layout="@layout/row_setting" android:id="@+id/rowSpeedLimitValue"/>
             <include layout="@layout/row_setting" android:id="@+id/rowVoiceAlert"/>
             <include layout="@layout/row_setting" android:id="@+id/rowRecordVoiceAlert"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowStreetAnnounce"/>
 
             <include layout="@layout/section_header" android:id="@+id/headerBackground"/>
             <include layout="@layout/row_setting" android:id="@+id/rowFloatingWindow"/>
