@@ -20,4 +20,19 @@
         android:textColor="@color/white"
         android:textSize="20sp"
         android:textStyle="bold" />
+
+    <!-- Shown only while the user has panned/zoomed away from the live position; tapping it
+         re-engages auto-follow (and re-centers + re-rotates immediately), like Waze's
+         recenter button. -->
+    <ImageButton
+        android:id="@+id/mapRecenterButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_round_button"
+        android:padding="12dp"
+        android:src="@drawable/ic_recenter"
+        android:visibility="gone"
+        android:contentDescription="@null" />
 </FrameLayout>

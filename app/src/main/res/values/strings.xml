@@ -67,6 +67,7 @@
     <string name="settings_vehicle_type">סוג רכב ברירת מחדל</string>
     <string name="settings_theme_color">צבע ערכת נושא</string>
     <string name="settings_keep_screen_on">השאר את המסך דלוק</string>
+    <string name="settings_nav_rotation">סיבוב מפה לפי כיוון נסיעה (מצב ניווט)</string>
     <string name="settings_language">שפה</string>
     <string name="settings_section_speed">מהירות ואזהרות</string>
     <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>

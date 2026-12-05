@@ -1,0 +1,6 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- A compass-style navigation arrow: points "up" by default. Drawn with a slightly
+         wider tail so the direction it's pointing is unambiguous at a glance, like a
+         turn-by-turn nav app's current-location puck. -->
+    <path android:fillColor="#FFFFFF" android:pathData="M12,2 L19,21 L12,17 L5,21 Z"/>
+</vector>

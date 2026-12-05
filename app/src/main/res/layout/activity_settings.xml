@@ -25,6 +25,7 @@
             <include layout="@layout/row_setting" android:id="@+id/rowThemeColor"/>
             <include layout="@layout/row_setting" android:id="@+id/rowLanguage"/>
             <include layout="@layout/row_setting" android:id="@+id/rowKeepScreenOn"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowNavRotation"/>
 
             <include layout="@layout/section_header" android:id="@+id/headerSpeed"/>
             <include layout="@layout/row_setting" android:id="@+id/rowSpeedLimitEnable"/>

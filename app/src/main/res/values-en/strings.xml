@@ -51,6 +51,7 @@
     <string name="settings_vehicle_type">Default Vehicle Type</string>
     <string name="settings_theme_color">Theme Color</string>
     <string name="settings_keep_screen_on">Keep screen on</string>
+    <string name="settings_nav_rotation">Rotate map to direction of travel (nav mode)</string>
     <string name="settings_language">Language</string>
     <string name="settings_section_speed">Speed &amp; Alerts</string>
     <string name="settings_speed_limit_enable">Overspeed warning</string>

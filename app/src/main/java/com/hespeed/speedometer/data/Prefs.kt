@@ -61,6 +61,12 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_NOTIFICATION_BAR, true)
         set(value) = sp.edit { putBoolean(KEY_NOTIFICATION_BAR, value) }
 
+    /** "Navigation mode": rotates the live map to always face the direction of travel, like
+     * a turn-by-turn app, instead of staying north-up. */
+    var navigationRotationEnabled: Boolean
+        get() = sp.getBoolean(KEY_NAV_ROTATION, true)
+        set(value) = sp.edit { putBoolean(KEY_NAV_ROTATION, value) }
+
     var appLanguage: String
         get() = sp.getString(KEY_LANGUAGE, "he") ?: "he"
         set(value) = sp.edit { putString(KEY_LANGUAGE, value) }
@@ -78,5 +84,6 @@ class Prefs(context: Context) {
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"
+        private const val KEY_NAV_ROTATION = "nav_rotation_enabled"
     }
 }

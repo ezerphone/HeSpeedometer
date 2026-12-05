@@ -45,6 +45,7 @@ class SettingsActivity : AppCompatActivity() {
         setupThemeColorRow()
         setupLanguageRow()
         setupKeepScreenOnRow()
+        setupNavRotationRow()
         setupSpeedLimitRows()
         setupVoiceAlertRow()
         setupRecordVoiceAlertRow()
@@ -136,6 +137,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowKeepScreenOn.rowSwitch.isChecked = prefs.keepScreenOn
         binding.rowKeepScreenOn.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.keepScreenOn = checked }
         binding.rowKeepScreenOn.root.setOnClickListener { binding.rowKeepScreenOn.rowSwitch.toggle() }
+    }
+
+    private fun setupNavRotationRow() {
+        binding.rowNavRotation.rowTitle.setText(R.string.settings_nav_rotation)
+        binding.rowNavRotation.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowNavRotation.rowSwitch.isChecked = prefs.navigationRotationEnabled
+        binding.rowNavRotation.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.navigationRotationEnabled = checked }
+        binding.rowNavRotation.root.setOnClickListener { binding.rowNavRotation.rowSwitch.toggle() }
     }
 
     private fun setupSpeedLimitRows() {
