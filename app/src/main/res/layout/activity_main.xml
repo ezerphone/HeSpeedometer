@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    android:orientation="vertical">
+
+    <!-- GPS status bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp">
+
+        <ImageView
+            android:id="@+id/gpsStatusIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_satellite" />
+
+        <TextView
+            android:id="@+id/gpsStatusText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:text="@string/gps_searching"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/latLongText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="@color/text_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/mainTabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:tabIndicatorColor="@color/accent"
+        app:tabSelectedTextColor="@color/white"
+        app:tabTextColor="@color/text_muted" />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/mainPager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Stats row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/distanceValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0.0" android:textColor="@color/text_light" android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/distance" android:textColor="@color/text_muted" android:textSize="11sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/avgSpeedValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/text_light" android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/avg_speed" android:textColor="@color/text_muted" android:textSize="11sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/maxSpeedValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/text_light" android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/max_speed" android:textColor="@color/text_muted" android:textSize="11sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <TextView android:id="@+id/durationValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="00:00" android:textColor="@color/text_light" android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/duration" android:textColor="@color/text_muted" android:textSize="11sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Vehicle type selector -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingVertical="4dp">
+
+        <ImageButton android:id="@+id/vehicleCar" android:layout_width="40dp" android:layout_height="40dp" android:layout_margin="4dp" android:src="@drawable/ic_car" android:background="@drawable/bg_round_button" android:contentDescription="@string/vehicle_car"/>
+        <ImageButton android:id="@+id/vehicleMotorcycle" android:layout_width="40dp" android:layout_height="40dp" android:layout_margin="4dp" android:src="@drawable/ic_motorcycle" android:background="@drawable/bg_round_button" android:contentDescription="@string/vehicle_motorcycle"/>
+        <ImageButton android:id="@+id/vehicleBicycle" android:layout_width="40dp" android:layout_height="40dp" android:layout_margin="4dp" android:src="@drawable/ic_bicycle" android:background="@drawable/bg_round_button" android:contentDescription="@string/vehicle_bicycle"/>
+        <ImageButton android:id="@+id/vehicleWalking" android:layout_width="40dp" android:layout_height="40dp" android:layout_margin="4dp" android:src="@drawable/ic_walk" android:background="@drawable/bg_round_button" android:contentDescription="@string/vehicle_walking"/>
+    </LinearLayout>
+
+    <!-- Trip controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingVertical="8dp">
+
+        <Button android:id="@+id/btnStartPause" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="4dp" android:text="@string/start" android:backgroundTint="@color/primary"/>
+        <Button android:id="@+id/btnStop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="4dp" android:text="@string/stop" android:backgroundTint="@color/danger" android:enabled="false"/>
+        <Button android:id="@+id/btnReset" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="4dp" android:text="@string/reset"/>
+    </LinearLayout>
+
+    <!-- Bottom nav -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/surface_dark"
+        android:paddingVertical="10dp">
+
+        <LinearLayout android:id="@+id/navHistory" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_history"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_history" android:textColor="@color/text_muted" android:textSize="10sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navHud" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_hud"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_hud" android:textColor="@color/text_muted" android:textSize="10sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navWindow" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_window"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_window" android:textColor="@color/text_muted" android:textSize="10sp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/navSettings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_settings"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/action_settings" android:textColor="@color/text_muted" android:textSize="10sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="theme_color_values">
+        <item>#1E88E5</item>
+        <item>#43A047</item>
+        <item>#FB8C00</item>
+        <item>#E53935</item>
+        <item>#8E24AA</item>
+        <item>#00897B</item>
+    </array>
+</resources>

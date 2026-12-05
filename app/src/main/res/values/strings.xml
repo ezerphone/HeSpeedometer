@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">מד מהירות</string>
+
+    <!-- Tabs -->
+    <string name="tab_dashboard">חוגה</string>
+    <string name="tab_digital">דיגיטלי</string>
+    <string name="tab_map">מפה</string>
+
+    <!-- Trip controls -->
+    <string name="start">התחל</string>
+    <string name="pause">השהה</string>
+    <string name="resume">המשך</string>
+    <string name="stop">סיים נסיעה</string>
+    <string name="reset">איפוס</string>
+    <string name="trip_saved">הנסיעה נשמרה</string>
+
+    <!-- Stats -->
+    <string name="current_speed">מהירות נוכחית</string>
+    <string name="avg_speed">מהירות ממוצעת</string>
+    <string name="max_speed">מהירות מרבית</string>
+    <string name="distance">מרחק</string>
+    <string name="duration">משך זמן</string>
+    <string name="speed_unit_kmh">קמ"ש</string>
+    <string name="speed_unit_mph">מייל לשעה</string>
+    <string name="speed_unit_knot">קשר</string>
+
+    <!-- GPS status -->
+    <string name="gps_searching">מחפש אות GPS…</string>
+    <string name="gps_weak">אות חלש</string>
+    <string name="gps_moderate">אות בינוני</string>
+    <string name="gps_strong">אות חזק</string>
+    <string name="satellites_count">%1$d לוויינים</string>
+
+    <!-- Vehicle types -->
+    <string name="vehicle_car">רכב</string>
+    <string name="vehicle_motorcycle">אופנוע</string>
+    <string name="vehicle_bicycle">אופניים</string>
+    <string name="vehicle_walking">הליכה</string>
+
+    <!-- Bottom bar -->
+    <string name="action_history">היסטוריה</string>
+    <string name="action_settings">הגדרות</string>
+    <string name="action_hud">מצב שמשה (HUD)</string>
+    <string name="action_window">חלון צף</string>
+
+    <!-- History -->
+    <string name="history_title">היסטוריית נסיעות</string>
+    <string name="history_empty">אין עדיין נסיעות שמורות</string>
+    <string name="history_select_multiple">בחירה מרובה</string>
+    <string name="history_delete">מחיקה</string>
+    <string name="history_delete_confirm">למחוק את הנסיעה שנבחרה?</string>
+    <string name="history_delete_confirm_multi">למחוק %1$d נסיעות שנבחרו?</string>
+    <string name="history_deleted">נמחק בהצלחה</string>
+    <string name="history_detail_title">פרטי נסיעה</string>
+
+    <!-- Settings -->
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_section_general">כללי</string>
+    <string name="settings_speed_unit">יחידת מהירות</string>
+    <string name="settings_vehicle_type">סוג רכב ברירת מחדל</string>
+    <string name="settings_theme_color">צבע ערכת נושא</string>
+    <string name="settings_keep_screen_on">השאר את המסך דלוק</string>
+    <string name="settings_language">שפה</string>
+    <string name="settings_section_speed">מהירות ואזהרות</string>
+    <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>
+    <string name="settings_speed_limit_value">מגבלת מהירות</string>
+    <string name="settings_voice_alert">התראה קולית</string>
+    <string name="settings_section_background">פעילות ברקע</string>
+    <string name="settings_floating_window_enable">הפעלת חלון צף</string>
+    <string name="settings_notification_bar">הצגת מהירות בשורת ההתראות</string>
+    <string name="settings_battery_optimization">ביטול אופטימיזציית סוללה</string>
+    <string name="settings_battery_optimization_desc">כדי שהמעקב ימשיך לפעול ברקע בלי הפרעה</string>
+    <string name="settings_section_about">אודות</string>
+    <string name="settings_feedback">משוב</string>
+    <string name="settings_about">על האפליקציה</string>
+    <string name="settings_version">גרסה %1$s</string>
+
+    <!-- Permissions -->
+    <string name="permission_required_title">נדרשת הרשאה</string>
+    <string name="permission_location_title">הרשאת מיקום</string>
+    <string name="permission_location_desc">כדי למדוד מהירות ולעקוב אחר המסלול, האפליקציה זקוקה לגישה למיקום שלך.</string>
+    <string name="permission_background_location_title">מיקום ברקע</string>
+    <string name="permission_background_location_desc">כדי להמשיך למדוד מהירות כשהאפליקציה במסך הבית, אשר גישת מיקום \"כל הזמן\".</string>
+    <string name="permission_notification_title">הרשאת התראות</string>
+    <string name="permission_notification_desc">נדרשת כדי להציג את המהירות בשורת ההתראות בזמן נסיעה.</string>
+    <string name="permission_overlay_title">הרשאת חלון צף</string>
+    <string name="permission_overlay_desc">נדרשת כדי להציג את המהירות מעל אפליקציות אחרות.</string>
+    <string name="permission_grant">אפשר</string>
+    <string name="permission_later">אחר כך</string>
+    <string name="permission_open_settings">פתיחת הגדרות</string>
+    <string name="permission_denied_message">ללא הרשאת מיקום לא ניתן למדוד מהירות.</string>
+
+    <!-- Overspeed -->
+    <string name="overspeed_title">חריגת מהירות!</string>
+    <string name="overspeed_message">חרגת ממגבלת המהירות שהגדרת (%1$s)</string>
+    <string name="overspeed_voice_message">אתה חורג ממגבלת המהירות</string>
+
+    <!-- Common -->
+    <string name="ok">אישור</string>
+    <string name="cancel">ביטול</string>
+    <string name="save">שמירה</string>
+    <string name="done">סיום</string>
+    <string name="yes">כן</string>
+    <string name="no">לא</string>
+    <string name="back">חזרה</string>
+    <string name="lat_long_format">קו רוחב: %1$s קו אורך: %2$s</string>
+    <string name="not_available">לא זמין</string>
+
+    <!-- Feedback -->
+    <string name="feedback_title">משוב והצעות</string>
+    <string name="feedback_hint">כתוב כאן את המשוב שלך…</string>
+    <string name="feedback_send">שליחה במייל</string>
+    <string name="feedback_no_client">לא נמצאה אפליקציית מייל במכשיר</string>
+
+    <!-- About -->
+    <string name="about_title">על האפליקציה</string>
+    <string name="about_body">מד מהירות מבוסס GPS, בקוד פתוח. מודד מהירות נוכחית, ממוצעת ומרבית, שומר היסטוריית מסלולים על מפה, ותומך במצב תצוגת שמשה (HUD) ובחלון צף.</string>
+    <string name="about_source_code">קוד המקור ב-GitHub</string>
+
+    <!-- HUD -->
+    <string name="hud_tap_hint">הקש כדי להפוך תצוגה</string>
+
+    <!-- Widget -->
+    <string name="widget_name">מד מהירות</string>
+    <string name="widget_description">מציג את המהירות הנוכחית במסך הבית</string>
+
+    <!-- Language -->
+    <string name="language_title">בחירת שפה</string>
+    <string name="language_he">עברית</string>
+    <string name="language_en">English</string>
+</resources>

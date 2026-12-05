@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_dark"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar_simple" />
+
+    <LinearLayout
+        android:id="@+id/langHebrewRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="18dp"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/langHebrewText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/language_he" android:textColor="@color/text_light" android:textSize="16sp"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/langEnglishRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="18dp"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/langEnglishText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/language_en" android:textColor="@color/text_light" android:textSize="16sp"/>
+    </LinearLayout>
+
+</LinearLayout>

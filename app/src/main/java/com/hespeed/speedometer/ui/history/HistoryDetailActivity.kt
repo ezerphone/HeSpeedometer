@@ -1,0 +1,71 @@
+package com.hespeed.speedometer.ui.history
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
+import com.hespeed.speedometer.R
+import com.hespeed.speedometer.data.Prefs
+import com.hespeed.speedometer.data.db.AppDatabase
+import com.hespeed.speedometer.databinding.ActivityHistoryDetailBinding
+import kotlinx.coroutines.launch
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
+import java.util.concurrent.TimeUnit
+
+class HistoryDetailActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityHistoryDetailBinding
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        Configuration.getInstance().load(this, PreferenceManager.getDefaultSharedPreferences(this))
+        Configuration.getInstance().userAgentValue = packageName
+        super.onCreate(savedInstanceState)
+        binding = ActivityHistoryDetailBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        binding.toolbar.toolbarTitle.setText(R.string.history_detail_title)
+        binding.toolbar.toolbarBack.setOnClickListener { finish() }
+
+        binding.detailMapView.setTileSource(TileSourceFactory.MAPNIK)
+        binding.detailMapView.setMultiTouchControls(true)
+
+        val tripId = intent.getLongExtra(HistoryListActivity.EXTRA_TRIP_ID, -1L)
+        val prefs = Prefs(this)
+
+        lifecycleScope.launch {
+            val dao = AppDatabase.getInstance(applicationContext).tripDao()
+            val trip = dao.getTrip(tripId) ?: return@launch
+            val points = dao.getRoutePoints(tripId)
+
+            val unit = prefs.speedUnit
+            binding.detailDistance.text = "%.1f %s".format(unit.distanceFromMeters(trip.distanceMeters), unit.distanceUnitLabel)
+            binding.detailAvg.text = unit.fromMetersPerSecond(trip.avgSpeedMps).toInt().toString()
+            binding.detailMax.text = unit.fromMetersPerSecond(trip.maxSpeedMps).toInt().toString()
+            val minutes = TimeUnit.MILLISECONDS.toMinutes(trip.endTime - trip.startTime)
+            binding.detailDuration.text = "%d:%02d".format(minutes / 60, minutes % 60)
+
+            if (points.isNotEmpty()) {
+                val geoPoints = points.map { GeoPoint(it.latitude, it.longitude) }
+                binding.detailMapView.overlays.add(Polyline().apply { setPoints(geoPoints) })
+                binding.detailMapView.overlays.add(Marker(binding.detailMapView).apply { position = geoPoints.first() })
+                binding.detailMapView.overlays.add(Marker(binding.detailMapView).apply { position = geoPoints.last() })
+                binding.detailMapView.controller.setZoom(15.0)
+                binding.detailMapView.controller.setCenter(geoPoints[geoPoints.size / 2])
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.detailMapView.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        binding.detailMapView.onPause()
+    }
+}
