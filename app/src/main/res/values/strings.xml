@@ -56,6 +56,9 @@
     <string name="history_deleted">נמחק בהצלחה</string>
     <string name="history_detail_title">פרטי נסיעה</string>
     <string name="export_share_title">ייצוא מסלול (GPX)</string>
+    <string name="trip_origin">מוצא</string>
+    <string name="trip_destination">יעד</string>
+    <string name="resolving_address">מאתר כתובת...</string>
 
     <!-- Settings -->
     <string name="settings_title">הגדרות</string>

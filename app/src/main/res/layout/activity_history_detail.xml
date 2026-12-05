@@ -18,9 +18,30 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/surface_dark"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingBottom="2dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/trip_origin" android:textColor="@color/text_muted" android:textSize="12sp"/>
+            <TextView android:id="@+id/originText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:textColor="@color/text_light" android:textSize="12sp" android:singleLine="true" android:ellipsize="end"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingBottom="10dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/trip_destination" android:textColor="@color/text_muted" android:textSize="12sp"/>
+            <TextView android:id="@+id/destinationText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:textColor="@color/text_light" android:textSize="12sp" android:singleLine="true" android:ellipsize="end"/>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@color/surface_dark"
-        android:padding="16dp">
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp">
 
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center">
             <TextView android:id="@+id/detailDistance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_light" android:textSize="18sp" android:textStyle="bold"/>

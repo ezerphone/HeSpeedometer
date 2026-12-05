@@ -11,6 +11,7 @@ import com.hespeed.speedometer.data.db.AppDatabase
 import com.hespeed.speedometer.data.db.RoutePoint
 import com.hespeed.speedometer.data.db.Trip
 import com.hespeed.speedometer.databinding.ActivityHistoryDetailBinding
+import com.hespeed.speedometer.util.AddressResolver
 import com.hespeed.speedometer.util.GpxExporter
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
@@ -50,7 +51,10 @@ class HistoryDetailActivity : AppCompatActivity() {
             binding.toolbar.toolbarAction.setOnClickListener { shareTrip(trip, points) }
 
             val unit = prefs.speedUnit
-            binding.detailDistance.text = "%.1f %s".format(unit.distanceFromMeters(trip.distanceMeters), unit.distanceUnitLabel)
+            val distanceValue = unit.distanceFromMeters(trip.distanceMeters)
+            // Two decimal places under 10 (km/mi/nm) so short trips don't just read "0.0".
+            val distanceFormat = if (distanceValue < 10) "%.2f %s" else "%.1f %s"
+            binding.detailDistance.text = distanceFormat.format(distanceValue, unit.distanceUnitLabel)
             binding.detailAvg.text = unit.fromMetersPerSecond(trip.avgSpeedMps).toInt().toString()
             binding.detailMax.text = unit.fromMetersPerSecond(trip.maxSpeedMps).toInt().toString()
             val minutes = TimeUnit.MILLISECONDS.toMinutes(trip.endTime - trip.startTime)
@@ -63,6 +67,18 @@ class HistoryDetailActivity : AppCompatActivity() {
                 binding.detailMapView.overlays.add(Marker(binding.detailMapView).apply { position = geoPoints.last() })
                 binding.detailMapView.controller.setZoom(15.0)
                 binding.detailMapView.controller.setCenter(geoPoints[geoPoints.size / 2])
+
+                // Reverse-geocode the first/last recorded points into readable place names.
+                // Done after the map is already drawn so it never blocks the rest of the screen.
+                binding.originText.text = getString(R.string.resolving_address)
+                binding.destinationText.text = getString(R.string.resolving_address)
+                val first = points.first()
+                val last = points.last()
+                binding.originText.text = AddressResolver.resolve(applicationContext, first.latitude, first.longitude)
+                binding.destinationText.text = AddressResolver.resolve(applicationContext, last.latitude, last.longitude)
+            } else {
+                binding.originText.text = "-"
+                binding.destinationText.text = "-"
             }
         }
     }

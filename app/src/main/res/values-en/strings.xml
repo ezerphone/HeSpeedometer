@@ -42,6 +42,9 @@
     <string name="history_deleted">Deleted successfully</string>
     <string name="history_detail_title">Trip Details</string>
     <string name="export_share_title">Export route (GPX)</string>
+    <string name="trip_origin">Origin</string>
+    <string name="trip_destination">Destination</string>
+    <string name="resolving_address">Finding address...</string>
     <string name="settings_title">Settings</string>
     <string name="settings_section_general">General</string>
     <string name="settings_speed_unit">Speed Unit</string>
