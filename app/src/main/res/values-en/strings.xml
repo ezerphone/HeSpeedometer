@@ -13,6 +13,8 @@
     <string name="current_speed">Current Speed</string>
     <string name="avg_speed">Average Speed</string>
     <string name="max_speed">Max Speed</string>
+    <string name="all_time_record">All-Time Record</string>
+    <string name="all_time_record_format">All-Time Record: %1$d %2$s</string>
     <string name="distance">Distance</string>
     <string name="duration">Duration</string>
     <string name="speed_unit_kmh">km/h</string>
@@ -39,6 +41,7 @@
     <string name="history_delete_confirm_multi">Delete %1$d selected trips?</string>
     <string name="history_deleted">Deleted successfully</string>
     <string name="history_detail_title">Trip Details</string>
+    <string name="export_share_title">Export route (GPX)</string>
     <string name="settings_title">Settings</string>
     <string name="settings_section_general">General</string>
     <string name="settings_speed_unit">Speed Unit</string>
@@ -77,6 +80,7 @@
     <string name="overspeed_message">You exceeded your speed limit (%1$s)</string>
     <string name="overspeed_voice_message">You are exceeding the speed limit</string>
     <string name="new_record_voice_message">New speed record, %1$d %2$s</string>
+    <string name="new_all_time_record_voice_message">New all-time speed record, %1$d %2$s</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

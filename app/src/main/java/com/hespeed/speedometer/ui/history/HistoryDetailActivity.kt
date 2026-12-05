@@ -1,5 +1,6 @@
 package com.hespeed.speedometer.ui.history
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -7,7 +8,10 @@ import androidx.preference.PreferenceManager
 import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
 import com.hespeed.speedometer.data.db.AppDatabase
+import com.hespeed.speedometer.data.db.RoutePoint
+import com.hespeed.speedometer.data.db.Trip
 import com.hespeed.speedometer.databinding.ActivityHistoryDetailBinding
+import com.hespeed.speedometer.util.GpxExporter
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -29,6 +33,8 @@ class HistoryDetailActivity : AppCompatActivity() {
 
         binding.toolbar.toolbarTitle.setText(R.string.history_detail_title)
         binding.toolbar.toolbarBack.setOnClickListener { finish() }
+        binding.toolbar.toolbarAction.setImageResource(R.drawable.ic_share)
+        binding.toolbar.toolbarAction.visibility = android.view.View.VISIBLE
 
         binding.detailMapView.setTileSource(TileSourceFactory.MAPNIK)
         binding.detailMapView.setMultiTouchControls(true)
@@ -40,6 +46,8 @@ class HistoryDetailActivity : AppCompatActivity() {
             val dao = AppDatabase.getInstance(applicationContext).tripDao()
             val trip = dao.getTrip(tripId) ?: return@launch
             val points = dao.getRoutePoints(tripId)
+
+            binding.toolbar.toolbarAction.setOnClickListener { shareTrip(trip, points) }
 
             val unit = prefs.speedUnit
             binding.detailDistance.text = "%.1f %s".format(unit.distanceFromMeters(trip.distanceMeters), unit.distanceUnitLabel)
@@ -57,6 +65,17 @@ class HistoryDetailActivity : AppCompatActivity() {
                 binding.detailMapView.controller.setCenter(geoPoints[geoPoints.size / 2])
             }
         }
+    }
+
+    private fun shareTrip(trip: Trip, points: List<RoutePoint>) {
+        val file = GpxExporter.exportTrip(this, trip, points)
+        val uri = GpxExporter.toShareUris(this, listOf(file)).first()
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/gpx+xml"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(intent, getString(R.string.export_share_title)))
     }
 
     override fun onResume() {

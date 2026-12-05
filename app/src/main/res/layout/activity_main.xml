@@ -83,6 +83,20 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- All-time record, deliberately separate from the per-trip max speed above: it
+         persists across trips and is never reset when a new trip starts. Its full text
+         (label + value + unit) is set from code via a single format string, so it reads
+         correctly in both LTR and RTL layouts. -->
+    <TextView
+        android:id="@+id/allTimeRecordValue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingVertical="2dp"
+        android:text="@string/all_time_record"
+        android:textColor="@color/text_muted"
+        android:textSize="12sp"/>
+
     <!-- Vehicle type selector -->
     <LinearLayout
         android:layout_width="match_parent"

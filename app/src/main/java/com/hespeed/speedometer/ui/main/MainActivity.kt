@@ -173,6 +173,18 @@ class MainActivity : AppCompatActivity() {
     private fun observeState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TrackingState.allTimeMaxSpeedMps.collect { allTimeMps ->
+                    val unit = prefs.speedUnit
+                    binding.allTimeRecordValue.text = getString(
+                        R.string.all_time_record_format,
+                        unit.fromMetersPerSecond(allTimeMps).toInt(),
+                        getString(unit.labelRes)
+                    )
+                }
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
                 TrackingState.snapshot.collect { snapshot ->
                     val unit = prefs.speedUnit
                     binding.distanceValue.text = "%.1f".format(unit.distanceFromMeters(snapshot.distanceMeters))

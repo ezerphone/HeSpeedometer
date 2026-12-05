@@ -44,6 +44,15 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_RECORD_VOICE_ALERT, true)
         set(value) = sp.edit { putBoolean(KEY_RECORD_VOICE_ALERT, value) }
 
+    /**
+     * The highest speed (m/s) ever recorded across every trip, kept here rather than in a
+     * single trip's row so it survives trips being deleted and never resets when a new
+     * trip starts (unlike [com.hespeed.speedometer.data.db.Trip.maxSpeedMps], which is per trip).
+     */
+    var allTimeMaxSpeedMps: Float
+        get() = sp.getFloat(KEY_ALL_TIME_MAX_SPEED, 0f)
+        set(value) = sp.edit { putFloat(KEY_ALL_TIME_MAX_SPEED, value) }
+
     var floatingWindowEnabled: Boolean
         get() = sp.getBoolean(KEY_FLOATING_WINDOW, false)
         set(value) = sp.edit { putBoolean(KEY_FLOATING_WINDOW, value) }
@@ -65,6 +74,7 @@ class Prefs(context: Context) {
         private const val KEY_LIMIT_VALUE = "limit_value_kmh"
         private const val KEY_VOICE_ALERT = "voice_alert"
         private const val KEY_RECORD_VOICE_ALERT = "record_voice_alert"
+        private const val KEY_ALL_TIME_MAX_SPEED = "all_time_max_speed_mps"
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"

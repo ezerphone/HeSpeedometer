@@ -31,11 +31,31 @@ object TrackingState {
     private val _snapshot = MutableStateFlow(SpeedSnapshot())
     val snapshot: StateFlow<SpeedSnapshot> = _snapshot
 
+    // Deliberately separate from [snapshot]: it must NOT be cleared by reset() when a new
+    // trip starts, and it must keep its value across trips (and across app restarts, once
+    // seeded from Prefs), unlike the per-trip maxSpeedMps inside SpeedSnapshot.
+    private val _allTimeMaxSpeedMps = MutableStateFlow(0f)
+    val allTimeMaxSpeedMps: StateFlow<Float> = _allTimeMaxSpeedMps
+
     private val _routeBuffer = mutableListOf<RoutePoint>()
     val routeBuffer: List<RoutePoint> get() = _routeBuffer
 
     fun update(transform: (SpeedSnapshot) -> SpeedSnapshot) {
         _snapshot.value = transform(_snapshot.value)
+    }
+
+    /** Called once at process start to load the persisted value from [Prefs]. */
+    fun seedAllTimeRecord(valueMps: Float) {
+        _allTimeMaxSpeedMps.value = valueMps
+    }
+
+    /** Returns true if this reading beat the previous all-time record. */
+    fun reportSpeedReading(speedMps: Float): Boolean {
+        if (speedMps > _allTimeMaxSpeedMps.value) {
+            _allTimeMaxSpeedMps.value = speedMps
+            return true
+        }
+        return false
     }
 
     fun appendRoutePoint(point: RoutePoint) {

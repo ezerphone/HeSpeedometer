@@ -25,6 +25,14 @@
         android:textStyle="bold" />
 
     <ImageButton
+        android:id="@+id/toolbarAction2"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="18dp"
+        android:background="@android:color/transparent"
+        android:visibility="gone" />
+
+    <ImageButton
         android:id="@+id/toolbarAction"
         android:layout_width="24dp"
         android:layout_height="24dp"

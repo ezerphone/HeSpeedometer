@@ -26,6 +26,6 @@ class AboutActivity : AppCompatActivity() {
 
     companion object {
         // TODO: replace with your repository's URL once published.
-        private const val GITHUB_URL = "https://github.com/"
+        private const val GITHUB_URL = "https://github.com/ezerphone/HeSpeedometer"
     }
 }

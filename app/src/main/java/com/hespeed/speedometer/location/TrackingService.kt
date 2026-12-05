@@ -217,7 +217,9 @@ class TrackingService : LifecycleService() {
         }
 
         if (newMaxMps > previousMaxMps) {
-            announceNewRecord(previousMaxMps, newMaxMps)
+            val isAllTimeRecord = TrackingState.reportSpeedReading(newMaxMps)
+            if (isAllTimeRecord) prefs.allTimeMaxSpeedMps = newMaxMps
+            announceNewRecord(previousMaxMps, newMaxMps, isAllTimeRecord)
         }
         checkOverspeed(speedMps)
         updateNotification()
@@ -237,13 +239,18 @@ class TrackingService : LifecycleService() {
      * rather than the raw meters/second figure, so GPS micro-jitter doesn't trigger repeated
      * announcements for a speed the driver wouldn't even see change on screen.
      */
-    private fun announceNewRecord(previousMaxMps: Float, newMaxMps: Float) {
+    private fun announceNewRecord(previousMaxMps: Float, newMaxMps: Float, isAllTimeRecord: Boolean) {
         if (!prefs.recordVoiceAlertEnabled) return
         val unit = prefs.speedUnit
         val previousDisplayed = unit.fromMetersPerSecond(previousMaxMps).toInt()
         val newDisplayed = unit.fromMetersPerSecond(newMaxMps).toInt()
         if (newDisplayed <= previousDisplayed || newDisplayed <= 0) return
-        ttsHelper?.speakNow(getString(R.string.new_record_voice_message, newDisplayed, getString(unit.labelRes)))
+        val message = if (isAllTimeRecord) {
+            getString(R.string.new_all_time_record_voice_message, newDisplayed, getString(unit.labelRes))
+        } else {
+            getString(R.string.new_record_voice_message, newDisplayed, getString(unit.labelRes))
+        }
+        ttsHelper?.speakNow(message)
     }
 
     private fun checkOverspeed(speedMps: Float) {

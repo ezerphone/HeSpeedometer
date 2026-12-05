@@ -19,6 +19,8 @@
     <string name="current_speed">מהירות נוכחית</string>
     <string name="avg_speed">מהירות ממוצעת</string>
     <string name="max_speed">מהירות מרבית</string>
+    <string name="all_time_record">שיא כל הזמנים</string>
+    <string name="all_time_record_format">שיא כל הזמנים: %1$d %2$s</string>
     <string name="distance">מרחק</string>
     <string name="duration">משך זמן</string>
     <string name="speed_unit_kmh">קמ"ש</string>
@@ -53,6 +55,7 @@
     <string name="history_delete_confirm_multi">למחוק %1$d נסיעות שנבחרו?</string>
     <string name="history_deleted">נמחק בהצלחה</string>
     <string name="history_detail_title">פרטי נסיעה</string>
+    <string name="export_share_title">ייצוא מסלול (GPX)</string>
 
     <!-- Settings -->
     <string name="settings_title">הגדרות</string>
@@ -97,6 +100,7 @@
     <string name="overspeed_message">חרגת ממגבלת המהירות שהגדרת (%1$s)</string>
     <string name="overspeed_voice_message">אתה חורג ממגבלת המהירות</string>
     <string name="new_record_voice_message">שיא מהירות חדש, %1$d %2$s</string>
+    <string name="new_all_time_record_voice_message">שיא מהירות חדש של כל הזמנים, %1$d %2$s</string>
 
     <!-- Common -->
     <string name="ok">אישור</string>

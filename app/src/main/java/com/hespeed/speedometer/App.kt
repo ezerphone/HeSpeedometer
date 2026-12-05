@@ -4,6 +4,8 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.hespeed.speedometer.data.Prefs
+import com.hespeed.speedometer.location.TrackingState
 
 class App : Application() {
 
@@ -15,6 +17,9 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannels()
+        // Load the cross-trip speed record once at process start so it's available
+        // immediately, before any trip is started.
+        TrackingState.seedAllTimeRecord(Prefs(this).allTimeMaxSpeedMps)
     }
 
     private fun createNotificationChannels() {

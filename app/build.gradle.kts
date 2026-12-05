@@ -16,10 +16,51 @@ android {
         versionName = "1.0.0"
     }
 
+    // Release signing: a FIXED keystore so every release build carries the same signature,
+    // letting the app be upgraded in place (install over itself) instead of needing an
+    // uninstall each time. Credentials come from environment variables so the keystore
+    // itself is never committed to the (public) repo:
+    //   KEYSTORE_PATH      - path to the decoded .jks file (CI writes this from a secret)
+    //   KEYSTORE_PASSWORD  - store password
+    //   KEY_ALIAS          - key alias (e.g. "hespeedometer")
+    //   KEY_PASSWORD       - key password
+    // Locally, the same variables can instead be set in ~/.gradle/gradle.properties as
+    // RELEASE_STORE_FILE / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD.
+    // If neither is present, release falls back to the debug keystore so the build never
+    // breaks before the signing secrets are configured - just don't distribute that APK.
+    val releaseStoreFilePath: String? = System.getenv("KEYSTORE_PATH")
+        ?: (project.findProperty("RELEASE_STORE_FILE") as String?)
+    val releaseStorePassword: String? = System.getenv("KEYSTORE_PASSWORD")
+        ?: (project.findProperty("RELEASE_STORE_PASSWORD") as String?)
+    val releaseKeyAlias: String? = System.getenv("KEY_ALIAS")
+        ?: (project.findProperty("RELEASE_KEY_ALIAS") as String?)
+    val releaseKeyPassword: String? = System.getenv("KEY_PASSWORD")
+        ?: (project.findProperty("RELEASE_KEY_PASSWORD") as String?)
+    val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
+        !releaseStorePassword.isNullOrBlank() &&
+        !releaseKeyAlias.isNullOrBlank() &&
+        !releaseKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
