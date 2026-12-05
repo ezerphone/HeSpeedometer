@@ -66,6 +66,7 @@
     <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>
     <string name="settings_speed_limit_value">מגבלת מהירות</string>
     <string name="settings_voice_alert">התראה קולית</string>
+    <string name="settings_record_voice_alert">הכרזה קולית על שיא מהירות</string>
     <string name="settings_section_background">פעילות ברקע</string>
     <string name="settings_floating_window_enable">הפעלת חלון צף</string>
     <string name="settings_notification_bar">הצגת מהירות בשורת ההתראות</string>
@@ -95,6 +96,7 @@
     <string name="overspeed_title">חריגת מהירות!</string>
     <string name="overspeed_message">חרגת ממגבלת המהירות שהגדרת (%1$s)</string>
     <string name="overspeed_voice_message">אתה חורג ממגבלת המהירות</string>
+    <string name="new_record_voice_message">שיא מהירות חדש, %1$d %2$s</string>
 
     <!-- Common -->
     <string name="ok">אישור</string>

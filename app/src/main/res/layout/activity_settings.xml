@@ -30,6 +30,7 @@
             <include layout="@layout/row_setting" android:id="@+id/rowSpeedLimitEnable"/>
             <include layout="@layout/row_setting" android:id="@+id/rowSpeedLimitValue"/>
             <include layout="@layout/row_setting" android:id="@+id/rowVoiceAlert"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowRecordVoiceAlert"/>
 
             <include layout="@layout/section_header" android:id="@+id/headerBackground"/>
             <include layout="@layout/row_setting" android:id="@+id/rowFloatingWindow"/>

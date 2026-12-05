@@ -202,11 +202,13 @@ class TrackingService : LifecycleService() {
         }
 
         val elapsed = System.currentTimeMillis() - tripStartTime - pausedAccumulatedMs
+        val previousMaxMps = current.maxSpeedMps
+        val newMaxMps = maxOf(previousMaxMps, speedMps)
 
         TrackingState.update {
             it.copy(
                 currentSpeedMps = speedMps,
-                maxSpeedMps = maxOf(it.maxSpeedMps, speedMps),
+                maxSpeedMps = newMaxMps,
                 distanceMeters = it.distanceMeters + addedDistance,
                 elapsedMillis = elapsed.coerceAtLeast(0),
                 latitude = location.latitude,
@@ -214,6 +216,9 @@ class TrackingService : LifecycleService() {
             )
         }
 
+        if (newMaxMps > previousMaxMps) {
+            announceNewRecord(previousMaxMps, newMaxMps)
+        }
         checkOverspeed(speedMps)
         updateNotification()
         SpeedAppWidgetProvider.pushUpdate(applicationContext)
@@ -224,6 +229,21 @@ class TrackingService : LifecycleService() {
         val dtSeconds = (location.time - prev.time) / 1000.0
         if (dtSeconds <= 0) return 0f
         return (prev.distanceTo(location) / dtSeconds).toFloat()
+    }
+
+    /**
+     * Speaks out loud whenever the trip's top speed is beaten, so the driver doesn't need to
+     * glance at the screen to know. Compares the *displayed* (rounded, unit-converted) value
+     * rather than the raw meters/second figure, so GPS micro-jitter doesn't trigger repeated
+     * announcements for a speed the driver wouldn't even see change on screen.
+     */
+    private fun announceNewRecord(previousMaxMps: Float, newMaxMps: Float) {
+        if (!prefs.recordVoiceAlertEnabled) return
+        val unit = prefs.speedUnit
+        val previousDisplayed = unit.fromMetersPerSecond(previousMaxMps).toInt()
+        val newDisplayed = unit.fromMetersPerSecond(newMaxMps).toInt()
+        if (newDisplayed <= previousDisplayed || newDisplayed <= 0) return
+        ttsHelper?.speakNow(getString(R.string.new_record_voice_message, newDisplayed, getString(unit.labelRes)))
     }
 
     private fun checkOverspeed(speedMps: Float) {

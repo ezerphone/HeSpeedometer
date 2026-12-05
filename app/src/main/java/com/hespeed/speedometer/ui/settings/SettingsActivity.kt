@@ -47,6 +47,7 @@ class SettingsActivity : AppCompatActivity() {
         setupKeepScreenOnRow()
         setupSpeedLimitRows()
         setupVoiceAlertRow()
+        setupRecordVoiceAlertRow()
         setupFloatingWindowRow()
         setupNotificationBarRow()
         setupBatteryOptimizationRow()
@@ -186,6 +187,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowVoiceAlert.rowSwitch.isChecked = prefs.voiceAlertEnabled
         binding.rowVoiceAlert.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.voiceAlertEnabled = checked }
         binding.rowVoiceAlert.root.setOnClickListener { binding.rowVoiceAlert.rowSwitch.toggle() }
+    }
+
+    private fun setupRecordVoiceAlertRow() {
+        binding.rowRecordVoiceAlert.rowTitle.setText(R.string.settings_record_voice_alert)
+        binding.rowRecordVoiceAlert.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowRecordVoiceAlert.rowSwitch.isChecked = prefs.recordVoiceAlertEnabled
+        binding.rowRecordVoiceAlert.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.recordVoiceAlertEnabled = checked }
+        binding.rowRecordVoiceAlert.root.setOnClickListener { binding.rowRecordVoiceAlert.rowSwitch.toggle() }
     }
 
     private fun setupFloatingWindowRow() {

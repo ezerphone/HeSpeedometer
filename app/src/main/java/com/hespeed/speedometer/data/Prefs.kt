@@ -39,6 +39,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_VOICE_ALERT, true)
         set(value) = sp.edit { putBoolean(KEY_VOICE_ALERT, value) }
 
+    /** Announce out loud every time a trip's top speed is beaten by a new reading. */
+    var recordVoiceAlertEnabled: Boolean
+        get() = sp.getBoolean(KEY_RECORD_VOICE_ALERT, true)
+        set(value) = sp.edit { putBoolean(KEY_RECORD_VOICE_ALERT, value) }
+
     var floatingWindowEnabled: Boolean
         get() = sp.getBoolean(KEY_FLOATING_WINDOW, false)
         set(value) = sp.edit { putBoolean(KEY_FLOATING_WINDOW, value) }
@@ -59,6 +64,7 @@ class Prefs(context: Context) {
         private const val KEY_LIMIT_ENABLED = "limit_enabled"
         private const val KEY_LIMIT_VALUE = "limit_value_kmh"
         private const val KEY_VOICE_ALERT = "voice_alert"
+        private const val KEY_RECORD_VOICE_ALERT = "record_voice_alert"
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"

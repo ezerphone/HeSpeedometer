@@ -50,6 +50,7 @@
     <string name="settings_speed_limit_enable">Overspeed warning</string>
     <string name="settings_speed_limit_value">Speed limit</string>
     <string name="settings_voice_alert">Voice alert</string>
+    <string name="settings_record_voice_alert">Announce new speed record</string>
     <string name="settings_section_background">Background activity</string>
     <string name="settings_floating_window_enable">Enable floating window</string>
     <string name="settings_notification_bar">Show speed in notification bar</string>
@@ -75,6 +76,7 @@
     <string name="overspeed_title">Overspeed!</string>
     <string name="overspeed_message">You exceeded your speed limit (%1$s)</string>
     <string name="overspeed_voice_message">You are exceeding the speed limit</string>
+    <string name="new_record_voice_message">New speed record, %1$d %2$s</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

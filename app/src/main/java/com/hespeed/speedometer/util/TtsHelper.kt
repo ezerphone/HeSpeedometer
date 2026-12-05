@@ -33,6 +33,16 @@ class TtsHelper(context: Context) {
         tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "overspeed")
     }
 
+    /**
+     * Speak immediately, without the 10-second throttle. Used for rare, one-off events
+     * (such as a new top-speed record) where every occurrence should be announced.
+     * Queued rather than flushed so it doesn't cut off a warning already being spoken.
+     */
+    fun speakNow(text: String) {
+        if (!ready) return
+        tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "record")
+    }
+
     fun shutdown() {
         tts?.stop()
         tts?.shutdown()
