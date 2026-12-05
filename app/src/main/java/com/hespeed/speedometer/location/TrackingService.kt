@@ -168,6 +168,7 @@ class TrackingService : LifecycleService() {
             ACTION_PAUSE -> pauseTrip()
             ACTION_RESUME -> resumeTrip()
             ACTION_STOP -> stopTrip()
+            ACTION_ANNOUNCE_SPEED -> announceCurrentSpeed()
         }
         return START_STICKY
     }
@@ -439,14 +440,30 @@ class TrackingService : LifecycleService() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return NotificationCompat.Builder(this, App.CHANNEL_TRACKING)
+        // A guaranteed, always-reachable way to hear the current speed out loud: a plain
+        // notification-action tap, independent of whatever headset/Bluetooth button mapping
+        // does or doesn't work on a given device/accessory.
+        val announceSpeedIntent = PendingIntent.getService(
+            this, 0, Intent(this, TrackingService::class.java).setAction(ACTION_ANNOUNCE_SPEED),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val builder = NotificationCompat.Builder(this, App.CHANNEL_TRACKING)
             .setContentTitle("$speed ${getString(prefs.speedUnit.labelRes)}")
             .setContentText(getString(R.string.current_speed))
             .setSmallIcon(R.drawable.ic_satellite)
             .setOngoing(true)
             .setContentIntent(openAppIntent)
             .setOnlyAlertOnce(true)
-            .build()
+            .addAction(R.drawable.ic_announce_speed, getString(R.string.notification_action_announce_speed), announceSpeedIntent)
+        // Attaching the media session to the notification (the documented MediaStyle pattern)
+        // is also what makes Android treat this session as a legitimate, currently-active media
+        // app for routing hardware media-button/Bluetooth-button events to it in the first
+        // place - without it, a session with no visible associated notification is much more
+        // likely to be ignored in favor of an actual music app's session.
+        mediaSession?.let { session ->
+            builder.setStyle(androidx.media.app.NotificationCompat.MediaStyle().setMediaSession(session.sessionToken))
+        }
+        return builder.build()
     }
 
     private fun updateNotification() {
@@ -469,6 +486,7 @@ class TrackingService : LifecycleService() {
         const val ACTION_PAUSE = "com.hespeed.speedometer.action.PAUSE"
         const val ACTION_RESUME = "com.hespeed.speedometer.action.RESUME"
         const val ACTION_STOP = "com.hespeed.speedometer.action.STOP"
+        const val ACTION_ANNOUNCE_SPEED = "com.hespeed.speedometer.action.ANNOUNCE_SPEED"
         private const val NOTIFICATION_ID = 42
         private const val STREET_CHECK_INTERVAL_MS = 20_000L
         // 20 km/h, converted to m/s - a fixed, unit-independent floor regardless of the

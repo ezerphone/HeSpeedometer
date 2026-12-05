@@ -118,6 +118,9 @@
     <string name="eta_overlay_hours_minutes">%1$d שע׳ %2$d דק׳</string>
     <string name="eta_destination_set_toast">יעד נקבע. הקש על התווית כדי לבטל</string>
     <string name="eta_destination_cleared_toast">היעד בוטל</string>
+    <string name="map_search_hint">חיפוש כתובת או מקום…</string>
+    <string name="map_search_not_found_toast">לא נמצאה כתובת מתאימה</string>
+    <string name="notification_action_announce_speed">הכרז מהירות</string>
 
     <!-- Common -->
     <string name="ok">אישור</string>

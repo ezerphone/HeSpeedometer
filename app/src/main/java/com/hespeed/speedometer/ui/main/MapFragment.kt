@@ -5,7 +5,10 @@ import android.view.MotionEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import com.hespeed.speedometer.util.AddressResolver
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -93,6 +96,16 @@ class MapFragment : Fragment() {
             Toast.makeText(requireContext(), R.string.eta_destination_cleared_toast, Toast.LENGTH_SHORT).show()
         }
 
+        binding.mapSearchButton.setOnClickListener { searchForDestination() }
+        binding.mapSearchInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchForDestination()
+                true
+            } else {
+                false
+            }
+        }
+
         // Any direct touch means the user wants to look around; stop auto-following until
         // they explicitly ask to come back (recenter button). Returning false lets the
         // normal pan/zoom/rotate gestures still happen.
@@ -147,6 +160,35 @@ class MapFragment : Fragment() {
                 }
             }
         }
+    }
+
+    /** Forward-geocodes whatever the user typed into the search box and, if a match is found,
+     * sets it as the navigation destination exactly like a long-press would - manual search is
+     * just a second way to reach the same [NavigationState]. Hides the keyboard either way so
+     * the result (or the "not found" toast) is actually visible. */
+    private fun searchForDestination() {
+        val query = binding.mapSearchInput.text?.toString()?.trim().orEmpty()
+        hideKeyboard()
+        if (query.isEmpty()) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val address = runCatching { AddressResolver.search(requireContext(), query) }.getOrNull()
+            if (address == null) {
+                Toast.makeText(requireContext(), R.string.map_search_not_found_toast, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val destination = LatLon(address.latitude, address.longitude)
+            NavigationState.setDestination(destination)
+            followMode = false
+            binding.mapRecenterButton.visibility = View.VISIBLE
+            applyCameraPosition(GeoPoint(address.latitude, address.longitude), lastBearingDeg, animate = true)
+            Toast.makeText(requireContext(), R.string.eta_destination_set_toast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun hideKeyboard() {
+        val imm = requireContext().getSystemService(InputMethodManager::class.java)
+        imm?.hideSoftInputFromWindow(binding.mapSearchInput.windowToken, 0)
+        binding.mapSearchInput.clearFocus()
     }
 
     private fun updateDestinationMarker(destination: LatLon?) {

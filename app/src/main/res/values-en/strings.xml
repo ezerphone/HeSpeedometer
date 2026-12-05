@@ -98,6 +98,9 @@
     <string name="eta_overlay_hours_minutes">%1$dh %2$dm</string>
     <string name="eta_destination_set_toast">Destination set. Tap the label to cancel</string>
     <string name="eta_destination_cleared_toast">Destination cleared</string>
+    <string name="map_search_hint">Search for an address or place…</string>
+    <string name="map_search_not_found_toast">No matching address found</string>
+    <string name="notification_action_announce_speed">Announce speed</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>

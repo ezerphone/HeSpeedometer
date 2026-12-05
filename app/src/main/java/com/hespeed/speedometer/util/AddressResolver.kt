@@ -31,6 +31,30 @@ object AddressResolver {
         return address?.thoroughfare?.takeIf { it.isNotBlank() }
     }
 
+    /** Forward-geocodes a free-text query (an address, place name, etc.) into a lat/lon, for
+     * the map's "search for a destination" box - the manual alternative to long-pressing the
+     * map. Returns null if geocoding is unavailable, there's no network, or nothing matched. */
+    suspend fun search(context: Context, query: String): Address? {
+        if (!Geocoder.isPresent() || query.isBlank()) return null
+        val geocoder = Geocoder(context, Locale.getDefault())
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            suspendCancellableCoroutine { cont ->
+                try {
+                    geocoder.getFromLocationName(query, 1) { results ->
+                        cont.resume(results.firstOrNull())
+                    }
+                } catch (e: Exception) {
+                    cont.resume(null)
+                }
+            }
+        } else {
+            withContext(Dispatchers.IO) {
+                @Suppress("DEPRECATION")
+                runCatching { geocoder.getFromLocationName(query, 1)?.firstOrNull() }.getOrNull()
+            }
+        }
+    }
+
     private suspend fun geocodeAddress(context: Context, latitude: Double, longitude: Double): Address? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(context, Locale.getDefault())
