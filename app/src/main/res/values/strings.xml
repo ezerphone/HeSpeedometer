@@ -69,7 +69,7 @@
     <string name="settings_keep_screen_on">השאר את המסך דלוק</string>
     <string name="settings_nav_rotation">סיבוב מפה לפי כיוון נסיעה (מצב ניווט)</string>
     <string name="settings_headset_control">כפתור אוזניות: הכרזת מהירות (לחיצה), השהיה/המשך (כפתור הבא)</string>
-    <string name="settings_eta_navigation">ניווט עם זמן הגעה משוער (לחיצה ארוכה על המפה לקביעת יעד)</string>
+    <string name="settings_eta_navigation">עדכון קולי בניווט כשזמן ההגעה משתנה</string>
     <string name="settings_language">שפה</string>
     <string name="settings_section_speed">מהירות ואזהרות</string>
     <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>
@@ -110,16 +110,9 @@
     <string name="new_all_time_record_voice_message">שיא מהירות חדש של כל הזמנים, %1$d %2$s</string>
     <string name="street_announce_voice_message">רחוב %1$s</string>
     <string name="current_speed_voice_message">אתה נוסע במהירות %1$d %2$s</string>
-    <string name="eta_voice_message">זמן הגעה משוער: %1$s</string>
-    <string name="eta_overlay_format">הגעה משוערת: %1$s · %2$s (קו ישר)</string>
-    <string name="eta_overlay_distance_km">%1$.1f ק״מ</string>
-    <string name="eta_overlay_distance_m">%1$d מ׳</string>
     <string name="eta_overlay_minutes">%1$d דק׳</string>
     <string name="eta_overlay_hours_minutes">%1$d שע׳ %2$d דק׳</string>
-    <string name="eta_destination_set_toast">יעד נקבע. הקש על התווית כדי לבטל</string>
-    <string name="eta_destination_cleared_toast">היעד בוטל</string>
     <string name="map_search_hint">חיפוש כתובת או מקום…</string>
-    <string name="map_search_not_found_toast">לא נמצאה כתובת מתאימה</string>
     <string name="notification_action_announce_speed">הכרז מהירות</string>
 
     <!-- Common -->
@@ -155,4 +148,68 @@
     <string name="language_title">בחירת שפה</string>
     <string name="language_he">עברית</string>
     <string name="language_en">English</string>
+
+    <!-- Navigation -->
+    <string name="nav_turn_left">פנה שמאלה</string>
+    <string name="nav_turn_right">פנה ימינה</string>
+    <string name="nav_turn_slight_left">פנה קלות שמאלה</string>
+    <string name="nav_turn_slight_right">פנה קלות ימינה</string>
+    <string name="nav_turn_sharp_left">פנה חדות שמאלה</string>
+    <string name="nav_turn_sharp_right">פנה חדות ימינה</string>
+    <string name="nav_uturn">בצע פניית פרסה</string>
+    <string name="nav_continue">המשך ישר</string>
+    <string name="nav_keep_left">שמור שמאלה</string>
+    <string name="nav_keep_right">שמור ימינה</string>
+    <string name="nav_merge">השתלב בתנועה</string>
+    <string name="nav_ramp_left">עלה לרמפה משמאל</string>
+    <string name="nav_ramp_right">עלה לרמפה מימין</string>
+    <string name="nav_exit_left">צא ביציאה משמאל</string>
+    <string name="nav_exit_right">צא ביציאה מימין</string>
+    <string name="nav_end_of_road_left">בסוף הדרך פנה שמאלה</string>
+    <string name="nav_end_of_road_right">בסוף הדרך פנה ימינה</string>
+    <string name="nav_roundabout_exit">בכיכר, צא ביציאה ה%1$s</string>
+    <string name="nav_roundabout">היכנס לכיכר</string>
+    <string name="nav_exit_roundabout">צא מהכיכר</string>
+    <string name="nav_depart">צא לדרך</string>
+    <string name="nav_arrive_action">תגיע ליעד</string>
+    <string name="nav_arrive">הגעת ליעד</string>
+    <string name="nav_onto">%1$s אל %2$s</string>
+    <string name="nav_in_distance">בעוד %1$s, %2$s</string>
+    <string name="nav_dist_m_voice">%1$d מטר</string>
+    <string name="nav_dist_km_voice">%1$s קילומטר</string>
+    <string name="nav_dist_one_km_voice">קילומטר</string>
+    <string name="nav_dist_m_short">%1$d מ׳</string>
+    <string name="nav_dist_km_short">%1$s ק״מ</string>
+    <string name="nav_continue_for">המשך ישר לאורך %1$s</string>
+    <string name="nav_start">מתחיל ניווט. זמן הגעה משוער %1$s.</string>
+    <string name="nav_eta_changed">זמן ההגעה המשוער עודכן ל־%1$s</string>
+    <string name="nav_rerouting">מחשב מסלול מחדש</string>
+    <string name="nav_route_failed_voice">לא הצלחתי לחשב מסלול. בדוק את החיבור לאינטרנט</string>
+    <string name="nav_start_button">התחל ניווט</string>
+    <string name="nav_open_external">Waze / מפות</string>
+    <string name="nav_route_loading">מחשב מסלול…</string>
+    <string name="nav_route_failed">לא נמצא מסלול. בדוק חיבור לאינטרנט</string>
+    <string name="nav_waiting_location">ממתין למיקום GPS…</string>
+    <string name="nav_summary_format">%1$s · %2$s · הגעה %3$s</string>
+    <string name="nav_arrival_format">הגעה %1$s</string>
+    <string name="nav_remaining_format">%1$s · %2$s</string>
+    <string name="nav_rerouting_banner">מחשב מסלול מחדש…</string>
+    <string name="nav_selected_point">נקודה שנבחרה במפה</string>
+    <string name="nav_stopped_toast">הניווט הופסק</string>
+    <string name="map_search_no_results">לא נמצאו תוצאות</string>
+    <string name="nav_external_chooser">פתח ניווט באמצעות</string>
+    <string name="nav_no_external_app">לא נמצאה אפליקציית ניווט</string>
+    <string name="nav_traffic_note">זמני נסיעה משוערים (ללא נתוני תנועה בזמן אמת)</string>
+    <string name="settings_nav_voice">הנחיות קוליות בניווט</string>
+    <string name="settings_volume_key_announce">כפתור הגברת עוצמה מכריז מהירות בזמן נסיעה (במקום לשנות עוצמה)</string>
+    <string-array name="nav_ordinals">
+        <item>ראשונה</item>
+        <item>שנייה</item>
+        <item>שלישית</item>
+        <item>רביעית</item>
+        <item>חמישית</item>
+        <item>שישית</item>
+        <item>שביעית</item>
+        <item>שמינית</item>
+    </string-array>
 </resources>

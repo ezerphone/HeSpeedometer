@@ -27,6 +27,8 @@
             <include layout="@layout/row_setting" android:id="@+id/rowKeepScreenOn"/>
             <include layout="@layout/row_setting" android:id="@+id/rowNavRotation"/>
             <include layout="@layout/row_setting" android:id="@+id/rowHeadsetControl"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowVolumeKeyAnnounce"/>
+            <include layout="@layout/row_setting" android:id="@+id/rowNavVoice"/>
             <include layout="@layout/row_setting" android:id="@+id/rowEtaNavigation"/>
 
             <include layout="@layout/section_header" android:id="@+id/headerSpeed"/>

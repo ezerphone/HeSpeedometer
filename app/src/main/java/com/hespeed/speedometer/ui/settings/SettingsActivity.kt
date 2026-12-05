@@ -47,6 +47,8 @@ class SettingsActivity : AppCompatActivity() {
         setupKeepScreenOnRow()
         setupNavRotationRow()
         setupHeadsetControlRow()
+        setupVolumeKeyAnnounceRow()
+        setupNavVoiceRow()
         setupEtaNavigationRow()
         setupSpeedLimitRows()
         setupVoiceAlertRow()
@@ -156,6 +158,22 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowHeadsetControl.rowSwitch.isChecked = prefs.headsetControlEnabled
         binding.rowHeadsetControl.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.headsetControlEnabled = checked }
         binding.rowHeadsetControl.root.setOnClickListener { binding.rowHeadsetControl.rowSwitch.toggle() }
+    }
+
+    private fun setupVolumeKeyAnnounceRow() {
+        binding.rowVolumeKeyAnnounce.rowTitle.setText(R.string.settings_volume_key_announce)
+        binding.rowVolumeKeyAnnounce.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowVolumeKeyAnnounce.rowSwitch.isChecked = prefs.volumeKeyAnnounceEnabled
+        binding.rowVolumeKeyAnnounce.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.volumeKeyAnnounceEnabled = checked }
+        binding.rowVolumeKeyAnnounce.root.setOnClickListener { binding.rowVolumeKeyAnnounce.rowSwitch.toggle() }
+    }
+
+    private fun setupNavVoiceRow() {
+        binding.rowNavVoice.rowTitle.setText(R.string.settings_nav_voice)
+        binding.rowNavVoice.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowNavVoice.rowSwitch.isChecked = prefs.navVoiceGuidanceEnabled
+        binding.rowNavVoice.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.navVoiceGuidanceEnabled = checked }
+        binding.rowNavVoice.root.setOnClickListener { binding.rowNavVoice.rowSwitch.toggle() }
     }
 
     private fun setupEtaNavigationRow() {

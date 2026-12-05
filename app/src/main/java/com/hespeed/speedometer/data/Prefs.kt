@@ -58,12 +58,23 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_HEADSET_CONTROL, true)
         set(value) = sp.edit { putBoolean(KEY_HEADSET_CONTROL, value) }
 
-    /** Long-press-to-set-destination + straight-line distance/ETA on the live map, with
-     * voice updates whenever the ETA changes. On by default; a single switch for the whole
-     * feature, since setting a destination with it off wouldn't show or announce anything. */
+    /** While navigating, say the updated arrival time out loud whenever it shifts by a
+     * minute or more. */
     var etaNavigationEnabled: Boolean
         get() = sp.getBoolean(KEY_ETA_NAVIGATION, true)
         set(value) = sp.edit { putBoolean(KEY_ETA_NAVIGATION, value) }
+
+    /** Spoken turn-by-turn instructions while navigating (also toggled by the mute button
+     * on the navigation screen). */
+    var navVoiceGuidanceEnabled: Boolean
+        get() = sp.getBoolean(KEY_NAV_VOICE, true)
+        set(value) = sp.edit { putBoolean(KEY_NAV_VOICE, value) }
+
+    /** The phone's volume-up key (and a headset's, when it sends it as a key press) announces
+     * the speed during a trip. While on, those keys don't change the volume during a trip. */
+    var volumeKeyAnnounceEnabled: Boolean
+        get() = sp.getBoolean(KEY_VOLUME_KEY_ANNOUNCE, true)
+        set(value) = sp.edit { putBoolean(KEY_VOLUME_KEY_ANNOUNCE, value) }
 
     /**
      * The highest speed (m/s) ever recorded across every trip, kept here rather than in a
@@ -105,6 +116,8 @@ class Prefs(context: Context) {
         private const val KEY_STREET_ANNOUNCE = "street_name_announce_enabled"
         private const val KEY_HEADSET_CONTROL = "headset_control_enabled"
         private const val KEY_ETA_NAVIGATION = "eta_navigation_enabled"
+        private const val KEY_NAV_VOICE = "nav_voice_guidance_enabled"
+        private const val KEY_VOLUME_KEY_ANNOUNCE = "volume_key_announce_enabled"
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"

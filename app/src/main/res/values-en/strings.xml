@@ -53,7 +53,7 @@
     <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_nav_rotation">Rotate map to direction of travel (nav mode)</string>
     <string name="settings_headset_control">Headset button: announce speed (press), pause/resume (next button)</string>
-    <string name="settings_eta_navigation">Navigation with estimated arrival time (long-press the map to set a destination)</string>
+    <string name="settings_eta_navigation">While navigating, announce when the arrival time changes</string>
     <string name="settings_language">Language</string>
     <string name="settings_section_speed">Speed &amp; Alerts</string>
     <string name="settings_speed_limit_enable">Overspeed warning</string>
@@ -90,16 +90,9 @@
     <string name="new_all_time_record_voice_message">New all-time speed record, %1$d %2$s</string>
     <string name="street_announce_voice_message">%1$s</string>
     <string name="current_speed_voice_message">You are driving at %1$d %2$s</string>
-    <string name="eta_voice_message">Estimated arrival time: %1$s</string>
-    <string name="eta_overlay_format">ETA: %1$s · %2$s (straight line)</string>
-    <string name="eta_overlay_distance_km">%1$.1f km</string>
-    <string name="eta_overlay_distance_m">%1$d m</string>
     <string name="eta_overlay_minutes">%1$d min</string>
     <string name="eta_overlay_hours_minutes">%1$dh %2$dm</string>
-    <string name="eta_destination_set_toast">Destination set. Tap the label to cancel</string>
-    <string name="eta_destination_cleared_toast">Destination cleared</string>
     <string name="map_search_hint">Search for an address or place…</string>
-    <string name="map_search_not_found_toast">No matching address found</string>
     <string name="notification_action_announce_speed">Announce speed</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -123,4 +116,68 @@
     <string name="language_title">Choose Language</string>
     <string name="language_he">עברית</string>
     <string name="language_en">English</string>
+
+    <!-- Navigation -->
+    <string name="nav_turn_left">Turn left</string>
+    <string name="nav_turn_right">Turn right</string>
+    <string name="nav_turn_slight_left">Bear left</string>
+    <string name="nav_turn_slight_right">Bear right</string>
+    <string name="nav_turn_sharp_left">Turn sharp left</string>
+    <string name="nav_turn_sharp_right">Turn sharp right</string>
+    <string name="nav_uturn">Make a U-turn</string>
+    <string name="nav_continue">Continue straight</string>
+    <string name="nav_keep_left">Keep left</string>
+    <string name="nav_keep_right">Keep right</string>
+    <string name="nav_merge">Merge</string>
+    <string name="nav_ramp_left">Take the ramp on the left</string>
+    <string name="nav_ramp_right">Take the ramp on the right</string>
+    <string name="nav_exit_left">Take the exit on the left</string>
+    <string name="nav_exit_right">Take the exit on the right</string>
+    <string name="nav_end_of_road_left">At the end of the road, turn left</string>
+    <string name="nav_end_of_road_right">At the end of the road, turn right</string>
+    <string name="nav_roundabout_exit">At the roundabout, take the %1$s exit</string>
+    <string name="nav_roundabout">Enter the roundabout</string>
+    <string name="nav_exit_roundabout">Exit the roundabout</string>
+    <string name="nav_depart">Head out</string>
+    <string name="nav_arrive_action">you will arrive at your destination</string>
+    <string name="nav_arrive">You have arrived at your destination</string>
+    <string name="nav_onto">%1$s onto %2$s</string>
+    <string name="nav_in_distance">In %1$s, %2$s</string>
+    <string name="nav_dist_m_voice">%1$d meters</string>
+    <string name="nav_dist_km_voice">%1$s kilometers</string>
+    <string name="nav_dist_one_km_voice">one kilometer</string>
+    <string name="nav_dist_m_short">%1$d m</string>
+    <string name="nav_dist_km_short">%1$s km</string>
+    <string name="nav_continue_for">Continue for %1$s</string>
+    <string name="nav_start">Starting navigation. Estimated arrival %1$s.</string>
+    <string name="nav_eta_changed">Arrival time updated to %1$s</string>
+    <string name="nav_rerouting">Recalculating route</string>
+    <string name="nav_route_failed_voice">Couldn\'t calculate a route. Check your internet connection</string>
+    <string name="nav_start_button">Start navigation</string>
+    <string name="nav_open_external">Waze / Maps</string>
+    <string name="nav_route_loading">Calculating route…</string>
+    <string name="nav_route_failed">No route found. Check your internet connection</string>
+    <string name="nav_waiting_location">Waiting for GPS location…</string>
+    <string name="nav_summary_format">%1$s · %2$s · arrive %3$s</string>
+    <string name="nav_arrival_format">Arrive %1$s</string>
+    <string name="nav_remaining_format">%1$s · %2$s</string>
+    <string name="nav_rerouting_banner">Recalculating route…</string>
+    <string name="nav_selected_point">Point selected on the map</string>
+    <string name="nav_stopped_toast">Navigation stopped</string>
+    <string name="map_search_no_results">No results found</string>
+    <string name="nav_external_chooser">Navigate with</string>
+    <string name="nav_no_external_app">No navigation app found</string>
+    <string name="nav_traffic_note">Estimated driving times (no live traffic data)</string>
+    <string name="settings_nav_voice">Spoken directions while navigating</string>
+    <string name="settings_volume_key_announce">Volume-up button announces speed during a trip (instead of changing volume)</string>
+    <string-array name="nav_ordinals">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+        <item>sixth</item>
+        <item>seventh</item>
+        <item>eighth</item>
+    </string-array>
 </resources>

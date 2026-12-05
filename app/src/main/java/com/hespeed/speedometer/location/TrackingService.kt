@@ -23,9 +23,10 @@ import com.hespeed.speedometer.data.Prefs
 import com.hespeed.speedometer.data.db.AppDatabase
 import com.hespeed.speedometer.data.db.RoutePoint
 import com.hespeed.speedometer.data.db.Trip
+import com.hespeed.speedometer.navigation.NavigationEngine
+import com.hespeed.speedometer.navigation.NavigationState
 import com.hespeed.speedometer.ui.main.MainActivity
 import com.hespeed.speedometer.util.AddressResolver
-import com.hespeed.speedometer.util.EtaCalculator
 import com.hespeed.speedometer.util.TtsHelper
 import com.hespeed.speedometer.util.VibrationHelper
 import com.hespeed.speedometer.widget.SpeedAppWidgetProvider
@@ -56,8 +57,8 @@ class TrackingService : LifecycleService() {
     private var lastAnnouncedStreet: String? = null
     private var streetCheckInFlight = false
 
-    // ETA-navigation voice-announcement throttle state (see maybeAnnounceEta()).
-    private var lastAnnouncedEtaMinutes: Long? = null
+    private lateinit var navigationEngine: NavigationEngine
+    private var lastHeadsetAnnounceAt = 0L
 
     private var mediaSession: MediaSessionCompat? = null
 
@@ -72,13 +73,24 @@ class TrackingService : LifecycleService() {
         }
     }
 
-    private val locationListener = LocationListener { location -> onLocation(location) }
+    // Implemented in full (not as a lambda): Android 10 and older call the other methods too.
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) = onLocation(location)
+
+        @Deprecated("Deprecated in Java")
+        override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) {}
+        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderDisabled(provider: String) {}
+    }
 
     override fun onCreate() {
         super.onCreate()
         locationManager = getSystemService(LocationManager::class.java)
         prefs = Prefs(this)
         ttsHelper = TtsHelper(this)
+        navigationEngine = NavigationEngine(this, lifecycleScope, prefs) { text, urgent ->
+            if (urgent) ttsHelper?.speakUrgent(text) else ttsHelper?.speakNow(text)
+        }
         setupMediaSession()
     }
 
@@ -110,9 +122,20 @@ class TrackingService : LifecycleService() {
                         event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
                         event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
                         event.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
-                    if (!isPlayPauseKey || event.action != KeyEvent.ACTION_DOWN) return false
-                    announceCurrentSpeed()
+                    if (!isPlayPauseKey) return false
+                    // Consume both the press and the release, announce once (on the press).
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) announceFromHeadset()
                     return true
+                }
+
+                // Some Bluetooth stacks deliver the earbud button as a play/pause command
+                // rather than as a key press - treat those exactly the same way.
+                override fun onPlay() {
+                    if (prefs.headsetControlEnabled) announceFromHeadset()
+                }
+
+                override fun onPause() {
+                    if (prefs.headsetControlEnabled) announceFromHeadset()
                 }
 
                 override fun onSkipToNext() {
@@ -131,17 +154,27 @@ class TrackingService : LifecycleService() {
                     .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
                     .build()
             )
-            setPlaybackToRemote(object : VolumeProviderCompat(
-                VOLUME_CONTROL_RELATIVE, MAX_FAKE_VOLUME, MAX_FAKE_VOLUME / 2
-            ) {
-                override fun onAdjustVolume(direction: Int) {
-                    if (!prefs.headsetControlEnabled) return
-                    if (direction > 0) announceCurrentSpeed()
-                    // direction < 0 (volume down) is intentionally left unmapped.
-                }
-            })
+            if (prefs.volumeKeyAnnounceEnabled) {
+                setPlaybackToRemote(object : VolumeProviderCompat(
+                    VOLUME_CONTROL_RELATIVE, MAX_FAKE_VOLUME, MAX_FAKE_VOLUME / 2
+                ) {
+                    override fun onAdjustVolume(direction: Int) {
+                        if (direction > 0) announceFromHeadset()
+                        // direction < 0 (volume down) is intentionally left unmapped.
+                    }
+                })
+            }
             isActive = true
         }
+    }
+
+    /** A single physical press can arrive both as a key event and as a play/pause command;
+     * only announce once per press. */
+    private fun announceFromHeadset() {
+        val now = System.currentTimeMillis()
+        if (now - lastHeadsetAnnounceAt < 1500L) return
+        lastHeadsetAnnounceAt = now
+        announceCurrentSpeed()
     }
 
     private fun toggleFromHeadset() {
@@ -189,13 +222,13 @@ class TrackingService : LifecycleService() {
         lastStreetCheckAt = 0L
         lastStreetCheckLocation = null
         lastAnnouncedStreet = null
-        lastAnnouncedEtaMinutes = null
-        NavigationState.setDestination(null)
         TrackingState.update { it.copy(runState = TripRunState.RUNNING, vehicleOrdinal = prefs.vehicleType.ordinal) }
 
         startForeground(NOTIFICATION_ID, buildNotification())
         requestLocationUpdates()
         startTicker()
+        // Make this app the one Android sends headset button presses to.
+        ttsHelper?.primeMediaButtons()
     }
 
     /**
@@ -229,6 +262,7 @@ class TrackingService : LifecycleService() {
             pauseStartedAt = 0
         }
         TrackingState.update { it.copy(runState = TripRunState.RUNNING) }
+        ttsHelper?.primeMediaButtons()
     }
 
     private fun stopTrip() {
@@ -254,6 +288,9 @@ class TrackingService : LifecycleService() {
         tickerJob?.cancel()
         TrackingState.update { it.copy(runState = TripRunState.IDLE) }
         TrackingState.clearRoute()
+        // Navigation follows the trip's GPS; it can't continue once the trip ends.
+        NavigationState.clear()
+        navigationEngine.reset()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -285,6 +322,7 @@ class TrackingService : LifecycleService() {
                     longitude = location.longitude
                 )
             }
+            navigationEngine.onLocation(location, if (location.hasSpeed()) location.speed else 0f)
             return
         }
 
@@ -326,7 +364,7 @@ class TrackingService : LifecycleService() {
         }
         checkOverspeed(speedMps)
         maybeCheckStreetName(location)
-        maybeAnnounceEta(location, speedMps)
+        navigationEngine.onLocation(location, speedMps)
         updateNotification()
         SpeedAppWidgetProvider.pushUpdate(applicationContext)
     }
@@ -358,38 +396,6 @@ class TrackingService : LifecycleService() {
                 ttsHelper?.speakNow(getString(R.string.street_announce_voice_message, street))
             }
         }
-    }
-
-    /**
-     * Announces the estimated time of arrival out loud whenever it changes (rounded to the
-     * minute) from the last value announced, so the driver hears an update only when it's
-     * actually meaningful rather than on every single GPS fix. Straight-line distance only -
-     * there's no routing backend in this app - so this is a rough "as the crow flies" estimate.
-     * Clears the throttle state once the destination is cancelled, so a fresh destination
-     * later always gets its first ETA announced immediately.
-     */
-    private fun maybeAnnounceEta(location: Location, speedMps: Float) {
-        val destination = NavigationState.destination.value
-        if (!prefs.etaNavigationEnabled || destination == null) {
-            lastAnnouncedEtaMinutes = null
-            return
-        }
-        val remainingMeters = EtaCalculator.remainingDistanceMeters(
-            location.latitude, location.longitude, destination.latitude, destination.longitude
-        )
-        val etaSeconds = EtaCalculator.etaSeconds(remainingMeters, speedMps) ?: return
-        val etaMinutes = etaSeconds / 60
-        if (etaMinutes == lastAnnouncedEtaMinutes) return
-        lastAnnouncedEtaMinutes = etaMinutes
-
-        val hours = etaMinutes / 60
-        val minutes = etaMinutes % 60
-        val etaText = if (hours > 0) {
-            getString(R.string.eta_overlay_hours_minutes, hours.toInt(), minutes.toInt())
-        } else {
-            getString(R.string.eta_overlay_minutes, minutes.toInt())
-        }
-        ttsHelper?.speakNow(getString(R.string.eta_voice_message, etaText))
     }
 
     private fun estimateSpeed(location: Location): Float {
@@ -478,6 +484,7 @@ class TrackingService : LifecycleService() {
         ttsHelper?.shutdown()
         mediaSession?.isActive = false
         mediaSession?.release()
+        NavigationState.clear()
         super.onDestroy()
     }
 
