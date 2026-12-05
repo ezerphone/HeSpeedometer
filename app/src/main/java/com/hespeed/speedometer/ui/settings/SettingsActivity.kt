@@ -47,6 +47,7 @@ class SettingsActivity : AppCompatActivity() {
         setupKeepScreenOnRow()
         setupNavRotationRow()
         setupHeadsetControlRow()
+        setupEtaNavigationRow()
         setupSpeedLimitRows()
         setupVoiceAlertRow()
         setupRecordVoiceAlertRow()
@@ -155,6 +156,14 @@ class SettingsActivity : AppCompatActivity() {
         binding.rowHeadsetControl.rowSwitch.isChecked = prefs.headsetControlEnabled
         binding.rowHeadsetControl.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.headsetControlEnabled = checked }
         binding.rowHeadsetControl.root.setOnClickListener { binding.rowHeadsetControl.rowSwitch.toggle() }
+    }
+
+    private fun setupEtaNavigationRow() {
+        binding.rowEtaNavigation.rowTitle.setText(R.string.settings_eta_navigation)
+        binding.rowEtaNavigation.rowSwitch.visibility = android.view.View.VISIBLE
+        binding.rowEtaNavigation.rowSwitch.isChecked = prefs.etaNavigationEnabled
+        binding.rowEtaNavigation.rowSwitch.setOnCheckedChangeListener { _, checked -> prefs.etaNavigationEnabled = checked }
+        binding.rowEtaNavigation.root.setOnClickListener { binding.rowEtaNavigation.rowSwitch.toggle() }
     }
 
     private fun setupSpeedLimitRows() {

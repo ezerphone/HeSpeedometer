@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
@@ -13,12 +14,17 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.hespeed.speedometer.R
 import com.hespeed.speedometer.data.Prefs
 import com.hespeed.speedometer.databinding.FragmentMapBinding
+import com.hespeed.speedometer.location.LatLon
+import com.hespeed.speedometer.location.NavigationState
 import com.hespeed.speedometer.location.TrackingState
+import com.hespeed.speedometer.util.EtaCalculator
 import com.hespeed.speedometer.util.OsmConfig
 import kotlinx.coroutines.launch
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Polyline
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -35,6 +41,7 @@ class MapFragment : Fragment() {
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
     private var marker: Marker? = null
+    private var destinationMarker: Marker? = null
     private var prefsField: Prefs? = null
 
     // True while the map should keep auto-centering/auto-rotating on the live position.
@@ -66,6 +73,25 @@ class MapFragment : Fragment() {
             setInfoWindow(null)
         }
         binding.mapView.overlays.add(marker)
+
+        // Long-press anywhere on the map to set (or replace) a navigation destination.
+        // Straight-line only - there's no routing backend in this app, so the ETA/distance
+        // shown is "as the crow flies", clearly labeled as such in the overlay text.
+        val mapEventsOverlay = MapEventsOverlay(object : MapEventsReceiver {
+            override fun singleTapConfirmedHelper(p: GeoPoint?) = false
+            override fun longPressHelper(p: GeoPoint?): Boolean {
+                if (!prefs.etaNavigationEnabled || p == null) return false
+                NavigationState.setDestination(LatLon(p.latitude, p.longitude))
+                Toast.makeText(requireContext(), R.string.eta_destination_set_toast, Toast.LENGTH_SHORT).show()
+                return true
+            }
+        })
+        binding.mapView.overlays.add(mapEventsOverlay)
+
+        binding.mapEtaOverlay.setOnClickListener {
+            NavigationState.setDestination(null)
+            Toast.makeText(requireContext(), R.string.eta_destination_cleared_toast, Toast.LENGTH_SHORT).show()
+        }
 
         // Any direct touch means the user wants to look around; stop auto-following until
         // they explicitly ask to come back (recenter button). Returning false lets the
@@ -105,10 +131,71 @@ class MapFragment : Fragment() {
                             applyCameraPosition(point, bearing, animate = true)
                         }
                         drawRoute()
+                        updateEtaOverlay(point, snapshot.currentSpeedMps)
                     }
                 }
             }
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                NavigationState.destination.collect { destination ->
+                    updateDestinationMarker(destination)
+                    if (destination == null) {
+                        binding.mapEtaOverlay.visibility = View.GONE
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updateDestinationMarker(destination: LatLon?) {
+        destinationMarker?.let { binding.mapView.overlays.remove(it) }
+        destinationMarker = null
+        if (destination == null) return
+        val newMarker = Marker(binding.mapView).apply {
+            position = GeoPoint(destination.latitude, destination.longitude)
+            icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_destination_pin)
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+            setInfoWindow(null)
+        }
+        destinationMarker = newMarker
+        binding.mapView.overlays.add(newMarker)
+    }
+
+    /** Updates the ETA/remaining-distance label from the current position and speed, using a
+     * straight-line distance (no routing backend available). Hidden entirely when there's no
+     * destination set, or when the feature is disabled in settings. */
+    private fun updateEtaOverlay(currentPoint: GeoPoint, speedMps: Float) {
+        val prefs = prefsField ?: return
+        val destination = NavigationState.destination.value
+        if (!prefs.etaNavigationEnabled || destination == null) {
+            binding.mapEtaOverlay.visibility = View.GONE
+            return
+        }
+        val remainingMeters = EtaCalculator.remainingDistanceMeters(
+            currentPoint.latitude, currentPoint.longitude, destination.latitude, destination.longitude
+        )
+        val distanceText = if (remainingMeters >= 1000) {
+            getString(R.string.eta_overlay_distance_km, remainingMeters / 1000.0)
+        } else {
+            getString(R.string.eta_overlay_distance_m, remainingMeters.toInt())
+        }
+        val etaSeconds = EtaCalculator.etaSeconds(remainingMeters, speedMps)
+        val etaText = if (etaSeconds == null) {
+            "--"
+        } else {
+            val totalMinutes = (etaSeconds / 60).toInt()
+            val hours = totalMinutes / 60
+            val minutes = totalMinutes % 60
+            if (hours > 0) {
+                getString(R.string.eta_overlay_hours_minutes, hours, minutes)
+            } else {
+                getString(R.string.eta_overlay_minutes, minutes)
+            }
+        }
+        binding.mapEtaOverlay.text = getString(R.string.eta_overlay_format, etaText, distanceText)
+        binding.mapEtaOverlay.visibility = View.VISIBLE
     }
 
     /** Centers (and, in nav mode, rotates) the map on the given point/bearing. */

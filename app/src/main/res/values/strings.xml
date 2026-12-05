@@ -69,6 +69,7 @@
     <string name="settings_keep_screen_on">השאר את המסך דלוק</string>
     <string name="settings_nav_rotation">סיבוב מפה לפי כיוון נסיעה (מצב ניווט)</string>
     <string name="settings_headset_control">כפתור אוזניות: הכרזת מהירות (לחיצה), השהיה/המשך (כפתור הבא)</string>
+    <string name="settings_eta_navigation">ניווט עם זמן הגעה משוער (לחיצה ארוכה על המפה לקביעת יעד)</string>
     <string name="settings_language">שפה</string>
     <string name="settings_section_speed">מהירות ואזהרות</string>
     <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>
@@ -109,6 +110,14 @@
     <string name="new_all_time_record_voice_message">שיא מהירות חדש של כל הזמנים, %1$d %2$s</string>
     <string name="street_announce_voice_message">רחוב %1$s</string>
     <string name="current_speed_voice_message">אתה נוסע במהירות %1$d %2$s</string>
+    <string name="eta_voice_message">זמן הגעה משוער: %1$s</string>
+    <string name="eta_overlay_format">הגעה משוערת: %1$s · %2$s (קו ישר)</string>
+    <string name="eta_overlay_distance_km">%1$.1f ק״מ</string>
+    <string name="eta_overlay_distance_m">%1$d מ׳</string>
+    <string name="eta_overlay_minutes">%1$d דק׳</string>
+    <string name="eta_overlay_hours_minutes">%1$d שע׳ %2$d דק׳</string>
+    <string name="eta_destination_set_toast">יעד נקבע. הקש על התווית כדי לבטל</string>
+    <string name="eta_destination_cleared_toast">היעד בוטל</string>
 
     <!-- Common -->
     <string name="ok">אישור</string>

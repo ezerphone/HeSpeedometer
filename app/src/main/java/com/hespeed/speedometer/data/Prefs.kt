@@ -58,6 +58,13 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_HEADSET_CONTROL, true)
         set(value) = sp.edit { putBoolean(KEY_HEADSET_CONTROL, value) }
 
+    /** Long-press-to-set-destination + straight-line distance/ETA on the live map, with
+     * voice updates whenever the ETA changes. On by default; a single switch for the whole
+     * feature, since setting a destination with it off wouldn't show or announce anything. */
+    var etaNavigationEnabled: Boolean
+        get() = sp.getBoolean(KEY_ETA_NAVIGATION, true)
+        set(value) = sp.edit { putBoolean(KEY_ETA_NAVIGATION, value) }
+
     /**
      * The highest speed (m/s) ever recorded across every trip, kept here rather than in a
      * single trip's row so it survives trips being deleted and never resets when a new
@@ -97,6 +104,7 @@ class Prefs(context: Context) {
         private const val KEY_ALL_TIME_MAX_SPEED = "all_time_max_speed_mps"
         private const val KEY_STREET_ANNOUNCE = "street_name_announce_enabled"
         private const val KEY_HEADSET_CONTROL = "headset_control_enabled"
+        private const val KEY_ETA_NAVIGATION = "eta_navigation_enabled"
         private const val KEY_FLOATING_WINDOW = "floating_window"
         private const val KEY_NOTIFICATION_BAR = "notification_bar"
         private const val KEY_LANGUAGE = "app_language"

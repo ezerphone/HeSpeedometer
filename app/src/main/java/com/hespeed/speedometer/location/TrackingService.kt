@@ -25,6 +25,7 @@ import com.hespeed.speedometer.data.db.RoutePoint
 import com.hespeed.speedometer.data.db.Trip
 import com.hespeed.speedometer.ui.main.MainActivity
 import com.hespeed.speedometer.util.AddressResolver
+import com.hespeed.speedometer.util.EtaCalculator
 import com.hespeed.speedometer.util.TtsHelper
 import com.hespeed.speedometer.util.VibrationHelper
 import com.hespeed.speedometer.widget.SpeedAppWidgetProvider
@@ -54,6 +55,9 @@ class TrackingService : LifecycleService() {
     private var lastStreetCheckLocation: Location? = null
     private var lastAnnouncedStreet: String? = null
     private var streetCheckInFlight = false
+
+    // ETA-navigation voice-announcement throttle state (see maybeAnnounceEta()).
+    private var lastAnnouncedEtaMinutes: Long? = null
 
     private var mediaSession: MediaSessionCompat? = null
 
@@ -184,6 +188,8 @@ class TrackingService : LifecycleService() {
         lastStreetCheckAt = 0L
         lastStreetCheckLocation = null
         lastAnnouncedStreet = null
+        lastAnnouncedEtaMinutes = null
+        NavigationState.setDestination(null)
         TrackingState.update { it.copy(runState = TripRunState.RUNNING, vehicleOrdinal = prefs.vehicleType.ordinal) }
 
         startForeground(NOTIFICATION_ID, buildNotification())
@@ -319,6 +325,7 @@ class TrackingService : LifecycleService() {
         }
         checkOverspeed(speedMps)
         maybeCheckStreetName(location)
+        maybeAnnounceEta(location, speedMps)
         updateNotification()
         SpeedAppWidgetProvider.pushUpdate(applicationContext)
     }
@@ -350,6 +357,38 @@ class TrackingService : LifecycleService() {
                 ttsHelper?.speakNow(getString(R.string.street_announce_voice_message, street))
             }
         }
+    }
+
+    /**
+     * Announces the estimated time of arrival out loud whenever it changes (rounded to the
+     * minute) from the last value announced, so the driver hears an update only when it's
+     * actually meaningful rather than on every single GPS fix. Straight-line distance only -
+     * there's no routing backend in this app - so this is a rough "as the crow flies" estimate.
+     * Clears the throttle state once the destination is cancelled, so a fresh destination
+     * later always gets its first ETA announced immediately.
+     */
+    private fun maybeAnnounceEta(location: Location, speedMps: Float) {
+        val destination = NavigationState.destination.value
+        if (!prefs.etaNavigationEnabled || destination == null) {
+            lastAnnouncedEtaMinutes = null
+            return
+        }
+        val remainingMeters = EtaCalculator.remainingDistanceMeters(
+            location.latitude, location.longitude, destination.latitude, destination.longitude
+        )
+        val etaSeconds = EtaCalculator.etaSeconds(remainingMeters, speedMps) ?: return
+        val etaMinutes = etaSeconds / 60
+        if (etaMinutes == lastAnnouncedEtaMinutes) return
+        lastAnnouncedEtaMinutes = etaMinutes
+
+        val hours = etaMinutes / 60
+        val minutes = etaMinutes % 60
+        val etaText = if (hours > 0) {
+            getString(R.string.eta_overlay_hours_minutes, hours.toInt(), minutes.toInt())
+        } else {
+            getString(R.string.eta_overlay_minutes, minutes.toInt())
+        }
+        ttsHelper?.speakNow(getString(R.string.eta_voice_message, etaText))
     }
 
     private fun estimateSpeed(location: Location): Float {

@@ -21,6 +21,22 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <!-- Shown only when a navigation destination has been set (long-press on the map);
+         displays the remaining straight-line distance and estimated time of arrival.
+         Tapping it clears the destination. -->
+    <TextView
+        android:id="@+id/mapEtaOverlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_round_button"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <!-- Shown only while the user has panned/zoomed away from the live position; tapping it
          re-engages auto-follow (and re-centers + re-rotates immediately), like Waze's
          recenter button. -->
