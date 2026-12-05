@@ -68,7 +68,7 @@
     <string name="settings_theme_color">צבע ערכת נושא</string>
     <string name="settings_keep_screen_on">השאר את המסך דלוק</string>
     <string name="settings_nav_rotation">סיבוב מפה לפי כיוון נסיעה (מצב ניווט)</string>
-    <string name="settings_headset_control">שליטה בנסיעה מכפתור אוזניות (השהיה/המשך)</string>
+    <string name="settings_headset_control">כפתור אוזניות: הכרזת מהירות (לחיצה), השהיה/המשך (כפתור הבא)</string>
     <string name="settings_language">שפה</string>
     <string name="settings_section_speed">מהירות ואזהרות</string>
     <string name="settings_speed_limit_enable">אזהרת חריגת מהירות</string>
@@ -108,6 +108,7 @@
     <string name="new_record_voice_message">שיא מהירות חדש, %1$d %2$s</string>
     <string name="new_all_time_record_voice_message">שיא מהירות חדש של כל הזמנים, %1$d %2$s</string>
     <string name="street_announce_voice_message">רחוב %1$s</string>
+    <string name="current_speed_voice_message">אתה נוסע במהירות %1$d %2$s</string>
 
     <!-- Common -->
     <string name="ok">אישור</string>

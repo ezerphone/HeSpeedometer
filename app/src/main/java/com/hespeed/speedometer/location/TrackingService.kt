@@ -78,11 +78,15 @@ class TrackingService : LifecycleService() {
     }
 
     /**
-     * Lets a headset/earbud's single play-pause button pause/resume the trip without
-     * touching the phone - the same toggle as the big Start/Pause button in the app. Only
-     * covers pause<->resume (not starting a brand new trip from idle, and deliberately not
-     * "stop", since that's a less reversible action better left to a deliberate tap): this
-     * service, and therefore this media session, only exists once a trip has been started.
+     * Lets a headset/earbud's buttons control the trip without touching the phone:
+     *  - the single play-pause button (what every headset has, wired or BT) announces the
+     *    current speed out loud - the thing most worth knowing hands-free while driving.
+     *  - the "next track" button/gesture (many earbuds map a double-tap or a second button
+     *    to this via AVRCP) pauses/resumes the trip, the same toggle as the big Start/Pause
+     *    button in the app.
+     * Deliberately no "stop" mapping (less reversible, better left to a deliberate tap), and
+     * can't start a brand new trip from idle: this service, and so this media session, only
+     * exists once a trip has already been started.
      */
     private fun setupMediaSession() {
         mediaSession = MediaSessionCompat(this, "HeSpeedometerSession").apply {
@@ -97,8 +101,13 @@ class TrackingService : LifecycleService() {
                         event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY ||
                         event.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
                     if (!isPlayPauseKey || event.action != KeyEvent.ACTION_DOWN) return false
-                    toggleFromHeadset()
+                    announceCurrentSpeed()
                     return true
+                }
+
+                override fun onSkipToNext() {
+                    if (!prefs.headsetControlEnabled) return
+                    toggleFromHeadset()
                 }
             })
             setPlaybackState(
@@ -106,7 +115,8 @@ class TrackingService : LifecycleService() {
                     .setActions(
                         PlaybackStateCompat.ACTION_PLAY or
                             PlaybackStateCompat.ACTION_PAUSE or
-                            PlaybackStateCompat.ACTION_PLAY_PAUSE
+                            PlaybackStateCompat.ACTION_PLAY_PAUSE or
+                            PlaybackStateCompat.ACTION_SKIP_TO_NEXT
                     )
                     .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
                     .build()
@@ -121,6 +131,15 @@ class TrackingService : LifecycleService() {
             TripRunState.PAUSED -> resumeTrip()
             TripRunState.IDLE -> { /* can't start a brand new trip from here - see setupMediaSession() */ }
         }
+    }
+
+    /** Speaks the current speed on demand - always, bypassing the overspeed-alert throttle,
+     * since this is a deliberate one-off request (a button press) rather than a repeating
+     * alert that needs rate-limiting. */
+    private fun announceCurrentSpeed() {
+        val unit = prefs.speedUnit
+        val displayed = unit.fromMetersPerSecond(TrackingState.snapshot.value.currentSpeedMps).toInt()
+        ttsHelper?.speakNow(getString(R.string.current_speed_voice_message, displayed, getString(unit.labelRes)))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
